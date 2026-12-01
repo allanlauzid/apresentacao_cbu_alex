@@ -8,6 +8,8 @@ const CENAS = A.CENAS, PASSOS = A.PASSOS, N = PASSOS.length;
 const W = 1920, H = 1080;
 const MINI = location.hash.indexOf('miniatura') >= 0;
 const PROJ = !MINI && location.hash.indexOf('projecao') >= 0;   // janela de projeção aberta pelo "Sim, duas telas"
+// link para compartilhar: ?apresentacao pula a capa e a Preparação e abre direto no slide de título (uma tela)
+const APRES_DIRETO = !MINI && !PROJ && /[?&]apresentacao(?:[=&#]|$)/.test(location.search);
 const $ = s => document.querySelector(s);
 const palco = $('#palco'), mapaSvg = $('#mapa'), cenasEl = $('#cenas'), visaoEl = $('#visao');
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1276,7 +1278,7 @@ addEventListener('message', e => {
 /* ---------------- tela de descanso ---------------- */
 (function descanso() {
   const d = $('#descanso'); if (!d) return;
-  if (MINI || PROJ) { d.remove(); return; }
+  if (MINI || PROJ || APRES_DIRETO) { d.remove(); return; }
   let saiu = false;
   const sai = () => {
     if (saiu) return; saiu = true;
@@ -1294,5 +1296,6 @@ addEventListener('message', e => {
 /* ---------------- início ---------------- */
 mostra(0, 0, { instant: true, forca: true });
 if (MINI) { ['#prep', '#ajuda', '#barra'].forEach(s => { const x = $(s); if (x) x.remove(); }); }
+if (APRES_DIRETO) comecar();   /* esconde a Preparação e vai ao slide 1 */
 window.__apres = { irPara, mostra, explorar, abreVisao, fechaVisao, comecar, estado: () => ({ pos, view, explorando, N }) };
 })();
