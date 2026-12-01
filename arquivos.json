@@ -1,7 +1,7 @@
 {
-"versao": "9cb752e284",
-"numero": "v1.30",
-"data": "2026-12-01T19:30",
+"versao": "39beec84b0",
+"numero": "v1.31",
+"data": "2026-12-01T20:40",
 "arquivos": [
 {
 "url": "apresentador.html",
@@ -96,7 +96,7 @@
 {
 "url": "index.html",
 "tam": 11583,
-"h": "1eda6bee8133"
+"h": "c70ab95dd252"
 },
 {
 "url": "js/apresentador.js",
@@ -120,18 +120,18 @@
 },
 {
 "url": "js/motor.js",
-"tam": 88701,
-"h": "4e65a90da395"
+"tam": 88875,
+"h": "0d4ec012fddd"
 },
 {
 "url": "js/versao.js",
 "tam": 63,
-"h": "8b1181f8c06a"
+"h": "710df0a37832"
 },
 {
 "url": "manifest.webmanifest",
 "tam": 708,
-"h": "e39db77c81c9"
+"h": "cda894f839c5"
 },
 {
 "url": "midia/C01_operacao_prato.jpg",

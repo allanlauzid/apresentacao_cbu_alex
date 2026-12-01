@@ -883,7 +883,8 @@ if (!MINI) {
     if (preto) return alternaPreto();
     const mv = e.target.closest('.painel-midia.on > .item-painel.vis');
     if (mv && mv._video && !emAnalise(mv)) { e.stopPropagation(); alternaPausa(mv); mostraCtl(mv); return; }
-    proximo();
+    /* tela dividida ao meio: lado direito avança, lado esquerdo volta (o clique direito do mouse também volta, abaixo) */
+    if (e.clientX < innerWidth / 2) anterior(); else proximo();
   });
   palco.addEventListener('contextmenu', e => { e.preventDefault(); if (iniciado) anterior(); });
   $('#pil-volta').addEventListener('click', e => { e.stopPropagation(); irPara(pos); });
