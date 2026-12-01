@@ -1,7 +1,7 @@
 {
-"versao": "99416da5c0",
-"numero": "v1.29",
-"data": "2026-12-01T10:15",
+"versao": "9cb752e284",
+"numero": "v1.30",
+"data": "2026-12-01T19:30",
 "arquivos": [
 {
 "url": "apresentador.html",
@@ -105,8 +105,8 @@
 },
 {
 "url": "js/conteudo.js",
-"tam": 56967,
-"h": "4bc4c285ad33"
+"tam": 56997,
+"h": "2e9b873763ec"
 },
 {
 "url": "js/mapa.js",
@@ -126,7 +126,7 @@
 {
 "url": "js/versao.js",
 "tam": 63,
-"h": "3a463b6b6edf"
+"h": "8b1181f8c06a"
 },
 {
 "url": "manifest.webmanifest",

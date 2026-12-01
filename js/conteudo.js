@@ -175,7 +175,7 @@ C({ id:'1.0', sec:1, nome:'Abertura', fundo:'estrelas',
     <img src="assets/logo_cbu.png" alt="CBU">
   </div>
   <div class="abs centro evento" data-e="1" style="${P(0, 690, 1920)}">
-    <div class="ev1">I Congresso Nacional de Ufologia</div>
+    <div class="ev1">I Congresso Nacional de Ufologia da CBU</div>
     <div class="ev2">Comissão Brasileira de Ufólogos · São Paulo · 5 de dezembro de 2026</div>
   </div>
   <div class="abs centro" data-s="1" data-a="sobe" style="${P(0, 470, 1920)}">
@@ -186,7 +186,7 @@ C({ id:'1.0', sec:1, nome:'Abertura', fundo:'estrelas',
     <div class="autor">Alexandre Lauzid <span>·</span> Braufonet — Rede Brasileira de Ufologia</div>
   </div>`,
   roteiro: `[[Bom dia a todos!]] É uma satisfação estar aqui em São Paulo, participando deste encontro da comunidade ufológica brasileira.
-Quero agradecer à organização do Congresso da CBU pela oportunidade de apresentar um tema que considero muito importante para a história e o desenvolvimento da ufologia no nosso país.
+Quero agradecer à organização do I Congresso Nacional de Ufologia da CBU pela oportunidade de apresentar um tema que considero muito importante para a história e o desenvolvimento da ufologia no nosso país.
 A minha palestra tem como título: [[«Norte e Nordeste no mapa ufológico brasileiro]] – evidências de campo e o desafio da abertura dos arquivos».`
 });
 
