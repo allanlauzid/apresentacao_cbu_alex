@@ -1,0 +1,836 @@
+/* =====================================================================
+   MOTOR DA APRESENTAÇÃO — navegação, mapa, mídias, visão geral
+   ===================================================================== */
+(function () {
+'use strict';
+const A = window.APRES, M = window.MAPA, MID = window.MIDIAS || {};
+const CENAS = A.CENAS, PASSOS = A.PASSOS, N = PASSOS.length;
+const W = 1920, H = 1080;
+const MINI = location.hash.indexOf('miniatura') >= 0;
+const $ = s => document.querySelector(s);
+const palco = $('#palco'), mapaSvg = $('#mapa'), cenasEl = $('#cenas'), visaoEl = $('#visao');
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ---------------- estado ---------------- */
+let pos = 0, view = { c: 0, s: 0 }, explorando = false, iniciado = MINI, preto = false, mudo = false, somLiberado = false;
+let inicioTs = 0, apWin = null;
+
+/* ---------------- escala do palco ---------------- */
+let escalaAtual = 1;
+function escala() { const s = Math.min(innerWidth / W, innerHeight / H); escalaAtual = s; palco.style.transform = `scale(${s}) translate(-50%,-50%)`; if (window.__ajustaPilula) window.__ajustaPilula(); }
+addEventListener('resize', escala); escala();
+
+/* ---------------- estrelas cintilantes ---------------- */
+(function () {
+  const c = $('#cintilas'); const n = MINI ? 0 : 70; let h = '';
+  for (let i = 0; i < n; i++) h += `<i style="left:${Math.random() * 1920}px;top:${Math.random() * 1080}px;--d:${3 + Math.random() * 6}s;--a:${-Math.random() * 8}s;transform:scale(${.4 + Math.random()})"></i>`;
+  c.innerHTML = h;
+})();
+if (MINI) { document.body.classList.add('mini'); palco.classList.add('sem-anim'); }
+
+/* =====================================================================
+   MAPA
+   ===================================================================== */
+const ESTADOS = M.estados;
+const NNE = A.NORTE.concat(A.NORDESTE);
+const pathUF = {}, pinos = {};
+let vb = null, vbAnim = null, kAtual = 1;
+
+function bboxUnion(ufs) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ufs.forEach(u => { const b = ESTADOS[u].b; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+function bboxDe(v) {
+  if (v === 'brasil') { const b = M.bounds; return { x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] }; }
+  if (v === 'nne') return bboxUnion(NNE);
+  if (v.startsWith('cid:')) { const c = M.cidades[v.slice(4)]; return { x: c[0] - 70, y: c[1] - 45, w: 140, h: 90 }; }
+  const b = ESTADOS[v].b; return { x: b[0], y: b[1], w: b[2], h: b[3] };
+}
+function vbPara(b, r) {
+  const pad = .08; b = { x: b.x - b.w * pad, y: b.y - b.h * pad, w: b.w * (1 + 2 * pad), h: b.h * (1 + 2 * pad) };
+  const s = Math.min(r[2] / b.w, r[3] / b.h), vw = W / s, vh = H / s;
+  return { x: b.x + b.w / 2 - (r[0] + r[2] / 2) / s, y: b.y + b.h / 2 - (r[1] + r[3] / 2) / s, w: vw, h: vh };
+}
+function setVB(v) {
+  vb = v; kAtual = W / v.w;
+  mapaSvg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  const inv = 1 / kAtual;
+  for (const cid in pinos) { const c = M.cidades[cid]; pinos[cid].setAttribute('transform', `translate(${c[0]} ${c[1]}) scale(${inv})`); }
+  mapaSvg.querySelectorAll('.rotulo').forEach(t => t.setAttribute('font-size', 40 * inv));
+}
+function animaVB(alvo, instant) {
+  if (vbAnim) cancelAnimationFrame(vbAnim);
+  if (instant || !vb) { setVB(alvo); return; }
+  const de = { ...vb }, t0 = performance.now(), D = 1500;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const passo = now => {
+    const t = Math.min(1, (now - t0) / D), e = ease(t);
+    setVB({ x: de.x + (alvo.x - de.x) * e, y: de.y + (alvo.y - de.y) * e, w: de.w + (alvo.w - de.w) * e, h: de.h + (alvo.h - de.h) * e });
+    if (t < 1) vbAnim = requestAnimationFrame(passo);
+  };
+  vbAnim = requestAnimationFrame(passo);
+}
+(function montaMapa() {
+  const gE = document.createElementNS(SVGNS, 'g');
+  Object.keys(ESTADOS).forEach(uf => {
+    const p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', ESTADOS[uf].d); p.setAttribute('class', 'uf'); p.dataset.uf = uf;
+    gE.appendChild(p); pathUF[uf] = p;
+  });
+  mapaSvg.appendChild(gE);
+  const gR = document.createElementNS(SVGNS, 'g'); gR.id = 'rotulos'; mapaSvg.appendChild(gR);
+  const gP = document.createElementNS(SVGNS, 'g'); gP.id = 'pinos'; mapaSvg.appendChild(gP);
+  const nomes = {};
+  A.CASOS.forEach(k => { if (!nomes[k.cid]) nomes[k.cid] = k.cidade; });
+  Object.keys(M.cidades).forEach(cid => {
+    const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'pino'); g.dataset.cid = cid;
+    g.innerHTML = `<line class="p-lig" x1="0" y1="0" x2="0" y2="0"/><circle class="p-anc" r="3.5"/><g class="p-off"><circle class="p-hit" r="26"/><circle class="p-a" r="12"/><g class="p-ret"><circle r="22"/><path d="M0-32V-24M0 24V32M-32 0H-24M24 0H32"/></g><circle class="p-n" r="7"/><text class="p-rot" x="30" y="6">${nomes[cid] || cid}</text></g>`;
+    gP.appendChild(g); pinos[cid] = g;
+  });
+  setVB(vbPara(bboxDe('brasil'), [160, 60, 1600, 960]));
+})();
+
+let msAtual = null, zoomUF = null;
+const RECT_PADRAO = [160, 60, 1600, 960];
+const temPinos = ms => !!ms && (ms.pinos === 'todos' || (ms.pinos && ms.pinos.length));
+function alvoCamera(ms) { return vbPara(bboxDe(zoomUF || ms.vista || 'brasil'), ms.rect || RECT_PADRAO); }
+function aplicaMapa(ms, instant) {
+  msAtual = ms; recolheTodos(); escondeInfo();
+  mapaSvg.classList.toggle('zoomavel', temPinos(ms) && !MINI);
+  document.body.classList.toggle('com-zoom', !!(ms && zoomUF));
+  for (const uf in pathUF) pathUF[uf].classList.toggle('foco', !!ms && uf === zoomUF);
+  if (!ms) { mapaSvg.classList.remove('vis'); return; }
+  const entrando = !mapaSvg.classList.contains('vis');
+  mapaSvg.classList.add('vis');
+  const reg = ms.regiao || [], pr = ms.prata || [], re = ms.realce || [];
+  for (const uf in pathUF) {
+    const cl = pathUF[uf].classList;
+    cl.toggle('reg', reg.includes(uf)); cl.toggle('prata', pr.includes(uf));
+    cl.toggle('realce', re.includes(uf)); cl.toggle('apag', !!ms.apagar && !reg.includes(uf));
+  }
+  const set = ms.pinos === 'todos' ? Object.keys(pinos) : (ms.pinos || []);
+  for (const cid in pinos) {
+    const cl = pinos[cid].classList, ativo = ms.ativo === cid;
+    cl.toggle('on', set.includes(cid)); cl.toggle('ativo', ativo);
+    cl.toggle('aceso', !!ms.acesos); cl.toggle('apag', !!ms.ativo && !ativo);
+  }
+  const gR = $('#rotulos'); gR.innerHTML = '';
+  (ms.rotulos || []).forEach(r => {
+    const c = ESTADOS[r.uf].c, t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('class', 'rotulo'); t.setAttribute('x', c[0] + (r.dx || 0)); t.setAttribute('y', c[1] + (r.dy || 0));
+    t.setAttribute('text-anchor', 'middle'); t.textContent = r.t; gR.appendChild(t);
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on')));
+  });
+  animaVB(alvoCamera(ms), instant || entrando || MINI);
+}
+
+/* ---------- zoom num estado (não muda o ponto da apresentação) ---------- */
+function zoomEstado(uf) {
+  if (!temPinos(msAtual) || uf === zoomUF) return;
+  zoomUF = uf; aplicaMapa(msAtual); enviaEstado();
+}
+function limpaZoom() { if (!zoomUF) return; zoomUF = null; if (msAtual) aplicaMapa(msAtual); enviaEstado(); }
+
+/* ---------- nome da cidade em destaque ao passar o mouse no pino ---------- */
+const infoEl = document.createElement('div'); infoEl.id = 'pino-info'; palco.insertBefore(infoEl, visaoEl);
+const btnZoom = document.createElement('button'); btnZoom.id = 'mapa-inteiro'; btnZoom.className = 'interativo';
+btnZoom.innerHTML = '⤢ Mapa inteiro'; palco.insertBefore(btnZoom, visaoEl);
+btnZoom.addEventListener('click', e => { e.stopPropagation(); limpaZoom(); });
+function mostraInfo(cid) {
+  if (!msAtual) return;
+  const casos = A.CASOS.filter(k => k.cid === cid); if (!casos.length) return;
+  const [x, y] = msAtual.info || [110, 170];
+  infoEl.innerHTML = `<div class="pi-cid">${casos[0].cidade}</div><div class="pi-uf">${casos[0].uf} · ${A.UFNOME[casos[0].uf] || ''}</div>` +
+    casos.map(k => `<div class="pi-caso">${k.titulo} <span>· ${k.data}</span></div>`).join('');
+  infoEl.style.left = x + 'px'; infoEl.style.top = y + 'px'; infoEl.classList.add('on');
+}
+function escondeInfo() { infoEl.classList.remove('on'); }
+mapaSvg.addEventListener('mouseover', e => { const p = e.target.closest('.pino.on'); if (p && !MINI) mostraInfo(p.dataset.cid); });
+mapaSvg.addEventListener('mouseout', e => { const p = e.target.closest('.pino'); if (p && !(e.relatedTarget && p.contains(e.relatedTarget))) escondeInfo(); });
+
+/* ---------- pinos muito próximos se afastam quando o mouse chega perto ---------- */
+function posTela(cid) { const c = M.cidades[cid]; return [(c[0] - vb.x) * kAtual, (c[1] - vb.y) * kAtual]; }
+function grupos() {
+  const vis = Object.keys(pinos).filter(c => pinos[c].classList.contains('on')), pts = vis.map(posTela), g = vis.map((_, i) => i);
+  const raiz = i => g[i] === i ? i : (g[i] = raiz(g[i]));
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++)
+    if (Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]) < 34) g[raiz(i)] = raiz(j);
+  const m = {}; vis.forEach((c, i) => (m[raiz(i)] = m[raiz(i)] || []).push(c));
+  return Object.values(m).filter(x => x.length > 1).map(cids => {
+    const ps = cids.map(posTela);
+    return { cids, ps, cx: ps.reduce((a, p) => a + p[0], 0) / ps.length, cy: ps.reduce((a, p) => a + p[1], 0) / ps.length, R: 34 + cids.length * 9 };
+  });
+}
+function solta(gr) {
+  // ordena pelo ângulo real para os pinos não se cruzarem
+  const ord = gr.cids.map((c, i) => ({ c, p: gr.ps[i], a: Math.atan2(gr.ps[i][1] - gr.cy, gr.ps[i][0] - gr.cx) })).sort((a, b) => a.a - b.a);
+  ord.forEach((o, i) => {
+    const ang = -Math.PI / 2 + i * 2 * Math.PI / ord.length;
+    const dx = gr.cx + Math.cos(ang) * gr.R - o.p[0], dy = gr.cy + Math.sin(ang) * gr.R - o.p[1];
+    const g = pinos[o.c]; g.classList.add('solto');
+    g.querySelector('.p-off').style.transform = `translate(${dx}px,${dy}px)`;
+    const l = g.querySelector('.p-lig'); l.setAttribute('x2', dx); l.setAttribute('y2', dy);
+  });
+}
+function recolhe(cids) { cids.forEach(c => { const g = pinos[c]; if (!g.classList.contains('solto')) return; g.classList.remove('solto'); g.querySelector('.p-off').style.transform = ''; }); }
+function recolheTodos() { recolhe(Object.keys(pinos)); }
+palco.addEventListener('mousemove', e => {
+  if (MINI || !temPinos(msAtual)) return;
+  const r = palco.getBoundingClientRect(), mx = (e.clientX - r.left) / escalaAtual, my = (e.clientY - r.top) / escalaAtual;
+  grupos().forEach(gr => { if (Math.hypot(mx - gr.cx, my - gr.cy) < gr.R + 38) solta(gr); else recolhe(gr.cids); });
+});
+palco.addEventListener('mouseleave', recolheTodos);
+
+mapaSvg.addEventListener('click', e => {
+  if (MINI || !iniciado) return;
+  const est = e.target.closest('path.uf');
+  if (est && !e.target.closest('.pino') && temPinos(msAtual) && (est.classList.contains('reg') || est.classList.contains('realce'))) { e.stopPropagation(); zoomEstado(est.dataset.uf); return; }
+  const p = e.target.closest('.pino'); if (!p || !p.classList.contains('on')) return;
+  e.stopPropagation();
+  const cid = p.dataset.cid, lista = A.CASOS.filter(k => k.cid === cid);
+  const atual = CENAS[view.c].caso;
+  let k = lista[0];
+  const idx = lista.findIndex(x => x.id === atual);
+  if (idx >= 0 && lista.length > 1) k = lista[(idx + 1) % lista.length];
+  abreCaso(k.id);
+});
+
+/* =====================================================================
+   MÍDIAS (mock até o arquivo existir)
+   ===================================================================== */
+const EXT_V = ['mp4', 'webm'], EXT_I = ['jpg', 'jpeg', 'png', 'webp'];
+/* aberto por servidor (http/https): usa arquivos.json em vez de testar arquivo por arquivo */
+const HTTP = /^https?:$/.test(location.protocol);
+const listaPronta = (async () => {
+  if (!HTTP) return null;
+  try { const r = await fetch('arquivos.json', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) {}
+  try { const c = await caches.match(new URL('arquivos.json', location.href).href); if (c) return await c.json(); } catch (e) {}
+  return null;
+})();
+let conjunto = null;
+listaPronta.then(L => { if (L) conjunto = new Set(L.arquivos.map(a => a.url)); });
+const cacheSonda = {};
+function testaImg(u) { return new Promise(r => { const i = new Image(); const t = setTimeout(() => r(false), 4000); i.onload = () => { clearTimeout(t); r(true); }; i.onerror = () => { clearTimeout(t); r(false); }; i.src = u; }); }
+function testaVid(u) { return new Promise(r => { const v = document.createElement('video'); v.muted = true; v.preload = 'metadata'; const t = setTimeout(() => { r(false); }, 5000); v.onloadedmetadata = () => { clearTimeout(t); r(true); v.removeAttribute('src'); v.load(); }; v.onerror = () => { clearTimeout(t); r(false); }; v.src = u; }); }
+async function acha(base, soImg) {
+  const L = await listaPronta;
+  if (L) {
+    if (!conjunto) conjunto = new Set(L.arquivos.map(a => a.url));
+    if (!soImg) for (const e of EXT_V) if (conjunto.has(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+    for (const e of EXT_I) if (conjunto.has(`midia/${base}.${e}`)) return { tipo: 'foto', url: `midia/${base}.${e}` };
+    return null;
+  }
+  if (!soImg) for (const e of EXT_V) if (await testaVid(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+  for (const e of EXT_I) if (await testaImg(`midia/${base}.${e}`)) return { tipo: 'foto', url: `midia/${base}.${e}` };
+  return null;
+}
+function sonda(slot) {
+  if (cacheSonda[slot]) return cacheSonda[slot];
+  const info = MID[slot] || {};
+  return cacheSonda[slot] = (async () => {
+    if (info.varias) {
+      const urls = [];
+      for (let i = 1; i <= 15; i++) { const r = await acha(`${slot}_${String(i).padStart(2, '0')}`, true); if (!r) break; urls.push(r.url); }
+      if (urls.length) return { tipo: 'fotos', urls };
+    }
+    const r = await acha(slot, MINI); if (r) return r;
+    const itens = [];
+    for (let i = 1; i <= 15; i++) { const x = await acha(`${slot}_${String(i).padStart(2, '0')}`, MINI); if (!x) break; itens.push(x); }
+    if (itens.length === 1) return itens[0];
+    if (itens.length) return { tipo: 'lista', itens };
+    return null;
+  })();
+}
+const RETSVG = `<svg class="mock-ret ret" viewBox="-50 -50 100 100"><circle r="46"/><circle r="30"/><path d="M0-50V-34M0 34V50M-50 0H-34M34 0H50"/></svg>`;
+function mockHTML(slot, fundo) {
+  const i = MID[slot] || {};
+  const tipo = slot[0] === 'V' ? 'VÍDEO VEO · loop · sem som' : slot[0] === 'C' ? 'VÍDEO OU FOTO DO CASO' : (i.varias ? 'FOTOS REAIS (várias)' : 'FOTO / IMAGEM REAL');
+  const arq = `midia/${slot}${i.varias ? '_01' : ''}.${slot[0] === 'V' ? 'mp4' : slot[0] === 'C' ? 'mp4 ou .jpg' : 'jpg'}`;
+  return `<div class="mock">${RETSVG}<div class="mock-tag"><div class="mock-id">${fundo ? 'FUNDO · ' : ''}${slot} · ${tipo}</div><div class="mock-desc">${i.desc || ''}</div><div class="mock-arq">${arq}</div></div></div>`;
+}
+/* no tamanho menor, o painel do caso assume o formato da mídia (sem barras laterais);
+   em tela cheia (.cheia) ele ocupa a tela toda e as laterais ficam desfocadas */
+function ajustaPainel(el) {
+  const pm = el.closest('.painel-midia'); if (!pm) return;
+  if (!pm._base) pm._base = [parseFloat(pm.style.left), parseFloat(pm.style.top), parseFloat(pm.style.width), parseFloat(pm.style.height)];
+  const [x, y, w, h] = pm._base, src = el._video || (el._itens ? el._itens[Math.max(0, el._idx)].el.firstChild : el.querySelector('img'));
+  const a = src ? (src.videoWidth ? src.videoWidth / src.videoHeight : src.naturalWidth ? src.naturalWidth / src.naturalHeight : 0) : 0;
+  let r = [x, y, w, h];
+  if (a && a < w / h * 0.97) { const nw = h * a; r = [x + (w - nw) / 2, y, nw, h]; }
+  else if (a && a > w / h * 1.03) { const nh = w / a; r = [x, y + (h - nh) / 2, w, nh]; }
+  pm.style.left = r[0] + 'px'; pm.style.top = r[1] + 'px'; pm.style.width = r[2] + 'px'; pm.style.height = r[3] + 'px';
+}
+/* mostra o item i de uma mídia com vários arquivos (ex.: vídeo 1 e vídeo 2 do caso) */
+function midiaIdx(el, i) {
+  el._idxPedido = i;
+  const tag = el.querySelector('.mock-n'); if (tag) tag.textContent = `vídeo ${i + 1} de ${el.dataset.videos}`;
+  if (!el._itens) return;
+  i = Math.min(i, el._itens.length - 1);
+  if (el._idx === i) return;
+  el._idx = i;
+  el._itens.forEach((it, j) => { it.el.classList.toggle('vis', j === i); if (it.v && j !== i) { it.v.pause(); it.v.muted = true; } });
+  el._video = el._itens[i].v || null; el._vis = false;
+  ajustaPainel(el);
+  atualizaMidias();
+}
+window.__midiaIdx = midiaIdx;
+
+/* ANÁLISE DE UM QUADRO (caso Colares 2024): o vídeo recomeça e pausa no close,
+   depois zoom no ponto de interesse, depois setas apontando as marcas, depois conclui o vídeo */
+const ETAPAS_AN = ['ficha', 'painel', 'cheia', 'pausa', 'zoom', 'setas', 'conclui', 'painel2'];
+function analise(el, etapa, cfg) {
+  const pm = el.closest('.painel-midia'); if (!pm) return;
+  let lay = pm.querySelector('.analise');
+  if (!lay) {
+    lay = document.createElement('div'); lay.className = 'analise';
+    lay.innerHTML = `<div class="an-zoom"><img src="${cfg.still}" alt=""></div><svg class="an-setas" viewBox="0 0 ${W} ${H}"></svg>`;
+    pm.appendChild(lay);
+  }
+  const ant = el._etapa || 'ficha'; el._etapa = etapa;
+  const veioDeAntes = ETAPAS_AN.indexOf(ant) < ETAPAS_AN.indexOf(etapa);
+  el._modo = ['pausa', 'zoom', 'setas', 'conclui'].includes(etapa) ? etapa : null;
+  // geometria do quadro dentro da tela cheia (vídeo inteiro na altura, centralizado)
+  const [vw, vh] = cfg.dim, esc = H / vh, ox = (W - vw * esc) / 2;
+  const ms = cfg.marcas.map(m => [ox + m[0] * esc, m[1] * esc]);
+  const C = [(ms[0][0] + ms[1][0]) / 2, (ms[0][1] + ms[1][1]) / 2], k = cfg.zoom || 3;
+  const z = lay.querySelector('.an-zoom');
+  z.style.transformOrigin = `${C[0]}px ${C[1]}px`;
+  z.style.transform = (etapa === 'zoom' || etapa === 'setas') ? `translate(${W / 2 - C[0]}px,${H / 2 - C[1]}px) scale(${k})` : 'none';
+  lay.classList.toggle('on', ['pausa', 'zoom', 'setas'].includes(etapa));
+  // setas: cada uma vem de fora e aponta para uma marca
+  const svg = lay.querySelector('.an-setas');
+  if (etapa === 'setas') {
+    let h = '';
+    ms.forEach((m, i) => {
+      const p = [W / 2 + k * (m[0] - C[0]), H / 2 + k * (m[1] - C[1])];
+      let u = [p[0] - W / 2, p[1] - H / 2]; const n = Math.hypot(u[0], u[1]) || 1; u = [u[0] / n, u[1] / n];
+      const tip = [p[0] + u[0] * 30, p[1] + u[1] * 30], tail = [p[0] + u[0] * 260, p[1] + u[1] * 260];
+      const base = [tip[0] + u[0] * 44, tip[1] + u[1] * 44], q = [-u[1], u[0]];
+      const head = `${tip[0]},${tip[1]} ${base[0] + q[0] * 26},${base[1] + q[1] * 26} ${base[0] - q[0] * 26},${base[1] - q[1] * 26}`;
+      const d = `M${tail[0]} ${tail[1]}L${base[0]} ${base[1]}`, len = Math.hypot(tail[0] - base[0], tail[1] - base[1]);
+      h += `<g class="seta" style="--d:${i * .45}s;--len:${len}"><path class="halo" d="${d}"/><path class="haste" d="${d}"/><polygon class="halo" points="${head}"/><polygon class="ponta" points="${head}"/></g>`;
+    });
+    svg.innerHTML = h;
+  } else svg.innerHTML = '';
+  // controle do vídeo
+  const v = el._video; if (!v) return;
+  v.loop = !el._modo;
+  if (etapa === 'pausa') {
+    if (veioDeAntes) {
+      lay.classList.remove('on'); v.currentTime = 0; v.muted = !(somLiberado && !mudo); v.play().catch(() => {});
+      const vigia = () => {
+        if (el._etapa !== 'pausa') return;
+        if (v.currentTime >= cfg.t - 0.04 || v.ended) { v.pause(); v.currentTime = cfg.t; lay.classList.add('on'); }
+        else requestAnimationFrame(vigia);
+      };
+      requestAnimationFrame(vigia);
+    } else { v.pause(); v.currentTime = cfg.t; }
+  } else if (etapa === 'zoom' || etapa === 'setas') {
+    v.pause(); if (Math.abs(v.currentTime - cfg.t) > 0.05) v.currentTime = cfg.t;
+  } else if (etapa === 'conclui') {
+    if (veioDeAntes) { v.currentTime = cfg.t; v.muted = !(somLiberado && !mudo); v.play().catch(() => {}); }
+    else { v.pause(); if (v.duration) v.currentTime = v.duration - 0.05; }
+  }
+}
+window.__analise = analise;
+
+/* item do painel que ficou ativo: o painel assume o formato da mídia (ou volta ao padrão) */
+function painelBase(pm) {
+  if (!pm._base) pm._base = [parseFloat(pm.style.left), parseFloat(pm.style.top), parseFloat(pm.style.width), parseFloat(pm.style.height)];
+  const [x, y, w, h] = pm._base; pm.style.left = x + 'px'; pm.style.top = y + 'px'; pm.style.width = w + 'px'; pm.style.height = h + 'px';
+}
+window.__itemAtivo = el => {
+  if (!el) return;
+  if (el.classList.contains('midia')) ajustaPainel(el); else painelBase(el.closest('.painel-midia'));
+};
+
+/* MATÉRIA DE JORNAL: página inteira; a cada clique aproxima um trecho e passa o marca-texto */
+function materia(el, etapa, it) {
+  const pm = el.closest('.painel-midia'), pag = el.querySelector('.mt-pag');
+  const ids = it.grifos.map(g => g.id), indo = etapa.startsWith('ir-');
+  const alvo = indo ? etapa.slice(3) : etapa, atual = ids.indexOf(alvo);
+  const final = etapa === 'painel2', cheia = !['painel', 'painel2', 'ficha'].includes(etapa);
+  // "ir-x": só desloca até o trecho x (grifos anteriores ficam); "x": passa o marca-texto em x
+  el.querySelectorAll('.mt-grifo').forEach(g => {
+    const j = ids.indexOf(g.dataset.g);
+    g.classList.toggle('on', final || (atual >= 0 && (indo ? j < atual : j <= atual)));
+    g.classList.toggle('atual', j === atual && !indo);
+  });
+  const v = it.vistas[atual >= 0 ? alvo : 'pagina'];
+  if (!pm._base) painelBase(pm);
+  if (cheia) {
+    const k = Math.min(W / v[2], H / v[3]) * .94;
+    pag.style.transform = `translate(${W / 2 - (v[0] + v[2] / 2) * k}px,${H / 2 - (v[1] + v[3] / 2) * k}px) scale(${k})`;
+  } else {
+    // tamanho menor: o painel fica exatamente da largura da página (sem faixas laterais)
+    const [bx, by, bw, bh] = pm._base, k = Math.min(bh / v[3], bw / v[2]), w = v[2] * k;
+    pm.style.left = (bx + (bw - w) / 2) + 'px'; pm.style.top = by + 'px'; pm.style.width = w + 'px'; pm.style.height = bh + 'px';
+    pag.style.transform = `translate(${-v[0] * k}px,${-v[1] * k}px) scale(${k})`;
+  }
+}
+window.__materia = materia;
+function hidrata(el) {
+  const slot = el.dataset.slot, info = MID[slot] || {};
+  el.innerHTML = mockHTML(slot, el.classList.contains('fundo'));
+  if (+el.dataset.videos > 1) el.querySelector('.mock-tag').insertAdjacentHTML('afterbegin', `<div class="mock-id mock-n">vídeo ${(el._idxPedido || 0) + 1} de ${el.dataset.videos}</div>`);
+  const painel = !!el.closest('.painel-midia');
+  el._som = !info.ia && !el.dataset.mudo && !el.classList.contains('fundo');
+  sonda(slot).then(r => {
+    if (!r) return;
+    el.innerHTML = '';
+    if (painel) { el.classList.add('contem'); el.insertAdjacentHTML('afterbegin', '<canvas class="desfoque" width="96" height="54"></canvas>'); el._cv = el.firstChild; }
+    if (r.tipo === 'lista') {
+      const d = document.createElement('div'); d.className = 'lista'; el.appendChild(d);
+      el._itens = r.itens.map(it => {
+        const box = document.createElement('div'); box.className = 'item'; let v = null;
+        if (it.tipo === 'video') { v = document.createElement('video'); v.src = it.url; v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.addEventListener('loadedmetadata', () => ajustaPainel(el)); box.appendChild(v); }
+        else { const im = document.createElement('img'); im.onload = () => ajustaPainel(el); im.src = it.url; im.alt = ''; box.appendChild(im); }
+        d.appendChild(box); return { el: box, v };
+      });
+      el._idx = -1; midiaIdx(el, el._idxPedido || 0);
+    } else if (r.tipo === 'video') {
+      const v = document.createElement('video');
+      v.src = r.url; v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      v.addEventListener('loadedmetadata', () => ajustaPainel(el));
+      el.appendChild(v); el._video = v;
+    } else if (r.tipo === 'fotos') {
+      const urls = el.dataset.um ? r.urls.slice(0, 1) : r.urls;
+      const d = document.createElement('div'); d.className = 'multi';
+      d.innerHTML = urls.map((u, i) => `<img src="${u}" class="${i ? '' : 'vis'}" alt="">`).join('');
+      el.appendChild(d); el._multi = [...d.children];
+      if (el._multi.length === 1) el._multi[0].style.animation = 'none';
+    } else { const im = document.createElement('img'); im.onload = () => ajustaPainel(el); im.src = r.url; im.alt = ''; el.appendChild(im); }
+    if (info.ia) el.insertAdjacentHTML('beforeend', '<div class="selo-ia">ilustração</div>');
+    else if (info.credito) el.insertAdjacentHTML('beforeend', `<div class="credito">${info.credito}</div>`);
+    atualizaMidias();
+  });
+}
+
+/* =====================================================================
+   CENAS
+   ===================================================================== */
+const raizes = [];
+CENAS.forEach((c, i) => {
+  const r = document.createElement('div'); r.className = 'cena'; r.dataset.i = i;
+  let fundo = '';
+  if (c.fundo === 'escuro') fundo = '<div class="cena-fundo escuro"></div>';
+  else if (c.fundo && typeof c.fundo === 'object') fundo = `<div class="cena-fundo"><div class="midia fundo" data-slot="${c.fundo.slot}" data-mudo="1"></div><div class="veu" style="opacity:${c.fundo.veu ?? .4}"></div></div>`;
+  r.innerHTML = fundo + c.html;
+  r.querySelectorAll('[data-cascata]').forEach(g => [...g.children].forEach((ch, j) => ch.style.transitionDelay = (j * .17) + 's'));
+  r._els = [...r.querySelectorAll('[data-s],[data-e],[data-c]')];
+  r._midias = [...r.querySelectorAll('.midia')];
+  cenasEl.appendChild(r); raizes.push(r);
+  // validação: nenhum passo além do número de cliques do roteiro
+  let max = 0; r._els.forEach(e => { ['s', 'e'].forEach(k => { if (e.dataset[k] != null && k === 's') max = Math.max(max, +e.dataset[k]); }); if (e.dataset.c) e.dataset.c.split(';').forEach(p => max = Math.max(max, +p.trim().split(/\s+/)[0])); });
+  if (max > c.nPassos - 1) console.warn(`[cena ${c.id}] usa passo ${max} mas o roteiro tem só ${c.nPassos} marcas`);
+});
+document.querySelectorAll('.midia[data-slot]').forEach(hidrata);
+
+function visivel(el, raiz) {
+  for (let n = el; n && n !== raiz; n = n.parentElement) {
+    if ((n.dataset && (n.dataset.s != null || n.dataset.e != null) && !n.classList.contains('on'))) return false;
+    if (n.classList && n.classList.contains('tile') && !n.classList.contains('on')) return false;
+    if (n.classList && n.classList.contains('item-painel') && !n.classList.contains('vis')) return false;
+  }
+  return true;
+}
+function aplicaPasso(ci, s) {
+  const r = raizes[ci], c = CENAS[ci];
+  r._els.forEach(el => {
+    if (el.dataset.s != null || el.dataset.e != null) {
+      const ds = el.dataset.s != null ? +el.dataset.s : -1, de = el.dataset.e != null ? +el.dataset.e : 1e9;
+      el.classList.toggle('on', s >= ds && s < de);
+    }
+    if (el.dataset.c) el.dataset.c.split(';').forEach(p => { const [n, cls] = p.trim().split(/\s+/); el.classList.toggle(cls, s >= +n); });
+  });
+  if (c.passo) c.passo(s, r);
+  if (c.fundo && c.fundo.veuPasso) {
+    let v = c.fundo.veu ?? .4; Object.keys(c.fundo.veuPasso).map(Number).sort((a, b) => a - b).forEach(k => { if (s >= k) v = c.fundo.veuPasso[k]; });
+    const veu = r.querySelector('.veu'); if (veu) veu.style.opacity = v;
+  }
+}
+
+function atualizaMidias() {
+  raizes.forEach((r, i) => {
+    const ativa = i === view.c, prox = i === view.c + 1;
+    r._midias.forEach(el => {
+      const v = el._video; if (!v) return;
+      const vis = ativa && visivel(el, r);
+      if (vis && el._modo) { el._vis = true; return; }
+      if (vis) {
+        if (!el._vis && el._som) { try { v.currentTime = 0; } catch (e) {} }
+        v.preload = 'auto'; v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {});
+      } else { v.pause(); v.muted = true; if (prox) v.preload = 'auto'; }
+      el._vis = vis;
+    });
+  });
+}
+/* fundo desfocado do painel (vídeos verticais ou 4:3 aparecem inteiros, sem corte) */
+let tDesf = 0;
+(function desfoca(now) {
+  requestAnimationFrame(desfoca);
+  if (MINI || now - tDesf < 90) return; tDesf = now;
+  raizes[view.c]._midias.forEach(el => {
+    if (!el._cv || (el.classList.contains('item-painel') && !el.classList.contains('vis'))) return;
+    const src = el._video || (el._itens ? el._itens[Math.max(0, el._idx)].el.firstChild : el.querySelector('img'));
+    if (!src) return;
+    if (src.tagName === 'VIDEO' && src.readyState < 2) return;
+    try { el._cv.getContext('2d').drawImage(src, 0, 0, 96, 54); } catch (e) {}
+  });
+})(0);
+setInterval(() => {
+  if (MINI) return;
+  raizes[view.c]._midias.forEach(el => {
+    if (!el._multi || el._multi.length < 2) return;
+    const i = el._multi.findIndex(x => x.classList.contains('vis'));
+    el._multi[i].classList.remove('vis'); el._multi[(i + 1) % el._multi.length].classList.add('vis');
+  });
+}, 6500);
+
+/* =====================================================================
+   NAVEGAÇÃO
+   ===================================================================== */
+function mostra(c, s, opt = {}) {
+  const ant = view.c, mudouCena = c !== ant || opt.forca;
+  view = { c, s };
+  if (mudouCena) {
+    raizes.forEach((r, i) => {
+      if (i === c) { r.classList.remove('saindo-tras'); r.classList.add('ativa'); }
+      else if (r.classList.contains('ativa')) { r.classList.remove('ativa'); r.classList.toggle('saindo-tras', c < i); }
+    });
+  }
+  aplicaPasso(c, s);
+  const cena = CENAS[c];
+  zoomUF = opt.zoom || null;
+  aplicaMapa(cena.mapa ? cena.mapa(s) : null, opt.instant);
+  atualizaMidias(); atualizaUI(); enviaEstado();
+}
+function irPara(i) { pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
+function proximo() { if (!iniciado) return comecar(); if (explorando) return irPara(pos); if (pos < N - 1) irPara(pos + 1); }
+function anterior() { if (!iniciado) return; if (explorando) return irPara(pos); if (pos > 0) irPara(pos - 1); }
+/* qualquer pulo vira o novo ponto do roteiro: o próximo clique continua dali */
+function explorar(c, s) { const i = PASSOS.findIndex(p => p.c === c && p.s === s); if (i >= 0) irPara(i); }
+function adotar() { const i = PASSOS.findIndex(p => p.c === view.c && p.s === view.s); if (i >= 0) irPara(i); }
+function cenaDoCaso(id) { return CENAS.findIndex(c => c.caso === id); }
+function abreCaso(id) { const ci = cenaDoCaso(id); if (ci >= 0) explorar(ci, Math.min(1, CENAS[ci].nPassos - 1)); }
+
+function atualizaUI() {
+  document.body.classList.toggle('explorando', explorando);
+  const c = CENAS[view.c], cp = CENAS[PASSOS[pos].c];
+  const t = $('#pilula-txt'); if (t) t.textContent = `Explorando ${c.id} · ${c.nome}  —  roteiro parado em ${cp.id}`;
+  const b = $('#barra-pos'); if (b) b.textContent = `${pos + 1}/${N} · ${cp.id}`;
+  $('#preto').classList.toggle('on', preto);
+}
+
+/* =====================================================================
+   VISÃO GERAL (constelação)
+   ===================================================================== */
+const VPOS = { 1: [210, 820], 2: [440, 600], 3: [300, 330], 4: [640, 290], 5: [900, 520], 6: [1130, 820], 7: [1230, 420], 8: [1480, 260], 9: [1720, 430], 10: [1560, 720], 11: [1780, 900] };
+function montaVisao() {
+  const secs = Object.keys(A.SECOES).map(Number);
+  let h = `<div class="v-titulo">Visão geral</div><div class="v-dica">Clique num tópico ou numa bolinha (subtópico) para ir direto até ele · a apresentação continua dali · Esc fecha</div><svg viewBox="0 0 1920 1080">`;
+  h += `<path class="lig" d="M${secs.map(s => VPOS[s].join(' ')).join('L')}"/>`;
+  secs.forEach(s => {
+    const [x, y] = VPOS[s], cs = CENAS.map((c, i) => [c, i]).filter(([c]) => c.sec === s), R = cs.length > 8 ? 135 : 100;
+    h += `<g class="v-sec" data-sec="${s}" transform="translate(${x} ${y})"><circle class="halo" r="74" fill="transparent"/><g class="ret"><circle r="58" fill="rgba(10,19,33,.8)"/><circle r="38" fill="none"/><path d="M0-66V-48M0 48V66M-66 0H-48M48 0H66"/></g><text class="num" y="8">${String(s).padStart(2, '0')}</text><text y="${R + 40}">${A.SECOES[s]}</text></g>`;
+    if (cs.length > 1) cs.forEach(([c, i], j) => {
+      const a = (-90 + j * 360 / cs.length) * Math.PI / 180;
+      h += `<circle class="v-dot" data-c="${i}" cx="${x + Math.cos(a) * R}" cy="${y + Math.sin(a) * R}" r="${cs.length > 8 ? 8 : 10}"><title>${c.id} · ${c.nome}</title></circle>`;
+    });
+  });
+  h += `</svg><div class="v-tip"></div>`;
+  visaoEl.innerHTML = h;
+}
+montaVisao();
+function abreVisao() {
+  const sa = CENAS[view.c].sec, sr = CENAS[PASSOS[pos].c].sec;
+  visaoEl.querySelectorAll('.v-sec').forEach(g => g.classList.toggle('atual', +g.dataset.sec === sa));
+  visaoEl.querySelectorAll('.v-dot').forEach(d => { d.classList.toggle('atual', +d.dataset.c === view.c); d.classList.toggle('roteiro', +d.dataset.c === PASSOS[pos].c && +d.dataset.c !== view.c); });
+  visaoEl.classList.add('on'); enviaEstado();
+}
+function fechaVisao() { visaoEl.classList.remove('on', 'mergulho'); enviaEstado(); }
+function visaoAberta() { return visaoEl.classList.contains('on'); }
+function mergulha(x, y, c) {
+  visaoEl.style.transformOrigin = `${x / 19.2}% ${y / 10.8}%`;
+  visaoEl.classList.add('mergulho');
+  explorar(c, 0);
+  setTimeout(() => { visaoEl.classList.remove('on', 'mergulho'); enviaEstado(); }, 750);
+}
+visaoEl.addEventListener('click', e => {
+  e.stopPropagation();
+  const d = e.target.closest('.v-dot');
+  if (d) { return mergulha(+d.getAttribute('cx'), +d.getAttribute('cy'), +d.dataset.c); }
+  const g = e.target.closest('.v-sec');
+  if (g) { const s = +g.dataset.sec, [x, y] = VPOS[s]; return mergulha(x, y, CENAS.findIndex(c => c.sec === s)); }
+});
+
+/* =====================================================================
+   ENTRADAS: teclado, mouse, clicker
+   ===================================================================== */
+function comecar() {
+  if (iniciado) return;
+  iniciado = true; somLiberado = true; inicioTs = Date.now();
+  $('#prep').classList.add('oculta');
+  irPara(0);
+}
+function alternaPreto() { preto = !preto; atualizaUI(); enviaEstado(); }
+function alternaMudo() { mudo = !mudo; atualizaMidias(); enviaEstado(); const b = document.querySelector('[data-cmd=mudo]'); if (b) b.textContent = mudo ? 'Som: desligado' : 'Som'; }
+function alternaAjuda(f) { $('#ajuda').classList.toggle('oculta', f === false ? true : f === true ? false : undefined); }
+function abreApresentador() {
+  apWin = window.open('apresentador.html', 'apresentador_cbu', 'width=1500,height=950');
+  setTimeout(atualizaEstadoAp, 800);
+}
+function telaCheia() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+
+/* clique vindo da miniatura da tela do apresentador: age como um clique real no projetor */
+function cliqueRemoto(a) {
+  if (a.b === 2) { if (iniciado) { if (visaoAberta()) fechaVisao(); anterior(); } return; }
+  const r = palco.getBoundingClientRect();
+  const cx = r.left + (a.x / W) * r.width, cy = r.top + (a.y / H) * r.height;
+  const el = document.elementFromPoint(cx, cy);
+  if (!el) return;
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy, view: window }));
+}
+function executa(cmd, arg) {
+  switch (cmd) {
+    case 'next': if (visaoAberta()) fechaVisao(); proximo(); break;
+    case 'prev': if (visaoAberta()) fechaVisao(); anterior(); break;
+    case 'ir': if (visaoAberta()) fechaVisao(); if (!iniciado) { iniciado = true; somLiberado = true; inicioTs = Date.now(); $('#prep').classList.add('oculta'); } irPara(arg); break;
+    case 'visao': visaoAberta() ? fechaVisao() : abreVisao(); break;
+    case 'preto': alternaPreto(); break;
+    case 'mudo': alternaMudo(); break;
+    case 'retomar': irPara(pos); break;
+    case 'adotar': adotar(); break;
+    case 'comecar': comecar(); break;
+    case 'apresentador': abreApresentador(); break;
+    case 'tela': telaCheia(); break;
+    case 'ajuda': alternaAjuda(); break;
+    case 'clique': cliqueRemoto(arg || {}); break;
+  }
+}
+
+if (!MINI) {
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'F5' || (k === 'r' && e.ctrlKey)) { e.preventDefault(); if (!iniciado) comecar(); return; }
+    if (k === 'F11' || k === 'F12') return;
+    if (!$('#ajuda').classList.contains('oculta')) { if (['Escape', 'h', 'H', '?', 'Enter'].includes(k)) { alternaAjuda(false); e.preventDefault(); } return; }
+    if (!iniciado) {
+      if (['ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); comecar(); }
+      return;
+    }
+    let h = true;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) executa('next');
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) executa('prev');
+    else if (['Escape', 'o', 'O', 'Tab'].includes(k)) executa('visao');
+    else if (['b', 'B', '.', ','].includes(k)) executa('preto');
+    else if (['m', 'M'].includes(k)) executa('mudo');
+    else if (['h', 'H', '?'].includes(k)) executa('ajuda');
+    else if (['p', 'P'].includes(k)) executa('apresentador');
+    else if (k === 'Home') executa('ir', 0);
+    else if (k === 'End') executa('ir', N - 1);
+    else h = false;
+    if (h) e.preventDefault();
+  });
+
+  palco.addEventListener('click', e => {
+    if (!iniciado) return;
+    const nav = e.target.closest('[data-ir-caso]');
+    if (nav) { e.stopPropagation(); const k = A.CASOS[+nav.dataset.irCaso]; if (k) abreCaso(k.id); return; }
+    const tile = e.target.closest('.tile.on');
+    if (tile) { e.stopPropagation(); abreCaso(tile.dataset.caso); return; }
+    if (e.target.closest('.interativo,button,.pino,#visao,#pilula')) return;
+    if (preto) return alternaPreto();
+    proximo();
+  });
+  palco.addEventListener('contextmenu', e => { e.preventDefault(); if (iniciado) anterior(); });
+  $('#pil-volta').addEventListener('click', e => { e.stopPropagation(); irPara(pos); });
+  $('#pil-adota').addEventListener('click', e => { e.stopPropagation(); adotar(); });
+
+  document.querySelectorAll('#barra [data-cmd]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); b.blur(); executa(b.dataset.cmd); }));
+  $('#prep-ap').onclick = abreApresentador;
+  $('#prep-tela').onclick = telaCheia;
+  $('#prep-ajuda').onclick = () => alternaAjuda(true);
+  $('#prep-comecar').onclick = comecar;
+  $('#ajuda-fechar').onclick = () => alternaAjuda(false);
+
+  // barra e cursor
+  let tCursor = 0, tBarra = 0; const barra = $('#barra');
+  /* quando a barra de controles aparece, o aviso "voltar ao roteiro" sobe para ficar visível acima dela */
+  const pilula = $('#pilula');
+  window.__ajustaPilula = () => {
+    const r = palco.getBoundingClientRect(), fundoPalco = innerHeight - r.bottom;
+    let base = 26;
+    if (barra.classList.contains('on')) base = Math.max(26, (barra.offsetHeight + 16 + 14 - fundoPalco) / escalaAtual);
+    pilula.style.bottom = base + 'px';
+  };
+  new MutationObserver(window.__ajustaPilula).observe(barra, { attributes: true, attributeFilter: ['class'] });
+  /* aba com seta no topo da barra: esconde a barra até o mouse sair e voltar à parte de baixo */
+  let barraBloq = false;
+  $('#barra-ocultar').addEventListener('click', e => { e.stopPropagation(); barraBloq = true; barra.classList.remove('on'); e.currentTarget.blur(); });
+  addEventListener('mousemove', e => {
+    document.body.classList.remove('cursor-oculto'); clearTimeout(tCursor);
+    tCursor = setTimeout(() => document.body.classList.add('cursor-oculto'), 2500);
+    if (barraBloq && e.clientY < innerHeight - 160) barraBloq = false;   // saiu da parte de baixo: libera
+    if (e.clientY > innerHeight - 90 && iniciado && !barraBloq) { barra.classList.add('on'); clearTimeout(tBarra); }
+    else if (!barra.matches(':hover')) { clearTimeout(tBarra); tBarra = setTimeout(() => barra.classList.remove('on'), 1200); }
+  });
+  // dica de nome da cena na visão geral
+  visaoEl.addEventListener('mousemove', e => {
+    const tip = visaoEl.querySelector('.v-tip'), d = e.target.closest('.v-dot');
+    if (!d) { tip.style.opacity = 0; return; }
+    const c = CENAS[+d.dataset.c]; tip.textContent = `${c.id} · ${c.nome}`;
+    // mantém a etiqueta dentro da tela: perto da borda, abre para o outro lado do ponto
+    const cx = +d.getAttribute('cx'), cy = +d.getAttribute('cy'), w = tip.offsetWidth, h = tip.offsetHeight, m = 12;
+    let x = cx + 18; if (x + w > W - m) x = cx - 18 - w; x = Math.max(m, Math.min(W - w - m, x));
+    let y = cy - h / 2; y = Math.max(m, Math.min(H - h - m, y));
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
+  });
+}
+
+/* =====================================================================
+   COMUNICAÇÃO COM A TELA DO APRESENTADOR (funciona offline, sem servidor)
+   ===================================================================== */
+function enviaEstado() {
+  if (MINI || !apWin || apWin.closed) return;
+  try { apWin.postMessage({ t: 'estado', pos, view, explorando, preto, mudo, iniciado, inicioTs, visao: visaoAberta(), zoom: zoomUF }, '*'); } catch (e) {}
+}
+function atualizaEstadoAp() {
+  const el = $('#prep-ap-est'); if (!el) return;
+  const ok = apWin && !apWin.closed;
+  el.textContent = ok ? 'tela do apresentador: conectada ✓' : 'tela do apresentador: fechada';
+  el.classList.toggle('ok', !!ok);
+}
+setInterval(atualizaEstadoAp, 2000);
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (MINI) {
+    if (d.t === 'mostrar') {
+      if (d.pos != null) pos = d.pos;
+      explorando = !!d.explorando; preto = !!d.preto;
+      mostra(d.c, d.s, { instant: true, forca: true, zoom: d.zoom });
+      if (d.visao) abreVisao(); else fechaVisao();
+    }
+    return;
+  }
+  if (d.t === 'ola') { apWin = e.source; atualizaEstadoAp(); enviaEstado(); }
+  else if (d.t === 'cmd') { apWin = e.source; executa(d.a, d.i); }
+});
+
+/* =====================================================================
+   PWA: instalar como aplicativo e baixar tudo para uso sem internet
+   ===================================================================== */
+(function pwa() {
+  if (MINI) return;
+  const est = $('#pwa-estado'), det = $('#pwa-det'), prog = $('#pwa-prog'), bBaixar = $('#pwa-baixar'), bInst = $('#pwa-instalar'), bAtual = $('#pwa-atualizar');
+  if (!est) return;
+  const V = window.VERSAO || { numero: '?', data: '' };
+  const MB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
+  const quando = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  $('#pwa-num').textContent = V.numero;
+  $('#pwa-pub').textContent = 'publicada em ' + quando(V.data);
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const estado = (t, cls) => { est.textContent = t; est.className = cls || ''; };
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  if (!HTTP || !('serviceWorker' in navigator) || !window.caches) {
+    estado('Aberto direto do arquivo: a apresentação funciona normalmente, mas instalar e baixar não estão disponíveis assim.', 'aviso');
+    det.innerHTML = 'Aberto pelo index.html, tudo já está neste computador e funciona sem internet. Para instalar como aplicativo (PC ou celular), abra pelo endereço <b>https</b> do site.';
+    return;
+  }
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  /* instalar */
+  let pedido = null;
+  const mostraInstalado = () => {
+    const quandoInst = lsGet('cbu-instalado-em');
+    $('#pwa-instalado').textContent = quandoInst ? quando(quandoInst) : (instalado ? 'sim' : 'não');
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; if (!instalado) bInst.disabled = false; });
+  addEventListener('appinstalled', () => { lsSet('cbu-instalado-em', new Date().toISOString()); bInst.disabled = true; bInst.textContent = '✓ Instalado'; mostraInstalado(); });
+  if (instalado) { bInst.disabled = true; bInst.textContent = '✓ Rodando como aplicativo'; if (!lsGet('cbu-instalado-em')) lsSet('cbu-instalado-em', new Date().toISOString()); }
+  else if (ios) det.innerHTML = 'No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.';
+  bInst.onclick = async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice.catch(() => {}); pedido = null; bInst.disabled = true; };
+  mostraInstalado();
+
+  /* baixar tudo */
+  const chave = u => new URL(u, location.href).href;
+  const IDX = chave('__indice_offline');
+  async function situacao() {
+    const L = await listaPronta; if (!L) return null;
+    const c = await caches.open('cbu-midia-v1'), n = await caches.open('cbu-nucleo-v1');
+    const idxR = await c.match(IDX), idx = idxR ? await idxR.json() : {};
+    let ok = 0, okB = 0, tot = 0;
+    for (const a of L.arquivos) {
+      tot += a.tam;
+      if (idx[a.url] === a.h && (await (a.url.startsWith('midia/') ? c : n).match(chave(a.url)))) { ok++; okB += a.tam; }
+    }
+    return { L, idx, c, n, ok, okB, tot, falta: L.arquivos.length - ok };
+  }
+  async function mostra() {
+    const s = await situacao();
+    if (!s) { estado('Não foi possível ler a lista de arquivos.', 'aviso'); return; }
+    bAtual.disabled = false;
+    const meta = s.idx.__meta;
+    $('#pwa-baixado').textContent = meta ? `${quando(meta.baixadoEm)} · ${meta.numero}` : 'ainda não';
+    // versão mais nova publicada do que a que está salva neste aparelho
+    if (s.L.numero && s.L.numero !== V.numero) $('#pwa-pub').innerHTML = `publicada em ${quando(V.data)} · <span class="nova">versão mais nova disponível: ${s.L.numero}</span>`;
+    prog.style.width = (100 * s.okB / s.tot) + '%';
+    if (!s.falta) { estado(`✓ Tudo salvo neste aparelho (${MB(s.tot)}) — funciona sem internet.`, 'ok'); bBaixar.textContent = '✓ Tudo baixado'; bBaixar.disabled = true; }
+    else {
+      const atualizacao = s.ok > 0;
+      estado(atualizacao ? `Há ${s.falta} arquivo(s) novos ou alterados para baixar (${MB(s.tot - s.okB)}).` : `${s.ok} de ${s.L.arquivos.length} arquivos salvos neste aparelho (${MB(s.okB)} de ${MB(s.tot)}).`, atualizacao ? 'aviso' : '');
+      bBaixar.disabled = false; bBaixar.textContent = `⬇ ${atualizacao ? 'Baixar atualização' : 'Baixar tudo para uso offline'} (${MB(s.tot - s.okB)})`;
+    }
+  }
+  async function baixar() {
+    bBaixar.disabled = true; bAtual.disabled = true;
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+    const s = await situacao(); if (!s) return;
+    let feito = s.okB, erros = 0;
+    for (const a of s.L.arquivos) {
+      const cache = a.url.startsWith('midia/') ? s.c : s.n;
+      if (s.idx[a.url] === a.h && (await cache.match(chave(a.url)))) continue;
+      estado(`Baixando ${a.url.split('/').pop()}…`);
+      try {
+        const r = await fetch(a.url, { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        await cache.put(chave(a.url), r);
+        s.idx[a.url] = a.h; await s.c.put(IDX, new Response(JSON.stringify(s.idx)));
+        feito += a.tam; prog.style.width = (100 * feito / s.tot) + '%';
+      } catch (e) { erros++; }
+    }
+    if (!erros) { s.idx.__meta = { numero: s.L.numero || V.numero, data: s.L.data || V.data, versao: s.L.versao, baixadoEm: new Date().toISOString() }; await s.c.put(IDX, new Response(JSON.stringify(s.idx))); }
+    await mostra();
+    if (erros) estado(`${erros} arquivo(s) não baixaram — verifique a conexão e clique de novo.`, 'aviso');
+  }
+  bBaixar.onclick = baixar;
+
+  /* forçar atualização: apaga a cópia salva, reinstala o service worker e baixa tudo de novo */
+  bAtual.onclick = async () => {
+    try { const r = await fetch('arquivos.json', { cache: 'no-store' }); if (!r.ok) throw 0; }
+    catch (e) { estado('Sem conexão com o site/servidor: não dá para atualizar agora. A cópia salva continua funcionando.', 'aviso'); return; }
+    if (!confirmaAtualizacao()) return;
+    bAtual.disabled = true; estado('Apagando a cópia salva e recarregando…');
+    for (const k of await caches.keys()) await caches.delete(k);
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    try { sessionStorage.setItem('cbu-rebaixar', '1'); } catch (e) {}
+    location.reload();
+  };
+  function confirmaAtualizacao() {
+    // confirmação sem caixa de diálogo do navegador: segundo clique em até 4 s
+    if (bAtual.dataset.armado) { delete bAtual.dataset.armado; return true; }
+    bAtual.dataset.armado = '1'; bAtual.textContent = 'Clique de novo para confirmar';
+    setTimeout(() => { if (bAtual.dataset.armado) { delete bAtual.dataset.armado; bAtual.textContent = '⟳ Forçar atualização'; } }, 4000);
+    return false;
+  }
+
+  mostra().then(() => {
+    let rebaixar = null; try { rebaixar = sessionStorage.getItem('cbu-rebaixar'); sessionStorage.removeItem('cbu-rebaixar'); } catch (e) {}
+    if (rebaixar) baixar();
+  });
+})();
+
+/* ---------------- início ---------------- */
+mostra(0, 0, { instant: true, forca: true });
+if (MINI) { ['#prep', '#ajuda', '#barra'].forEach(s => { const x = $(s); if (x) x.remove(); }); }
+window.__apres = { irPara, mostra, explorar, abreVisao, fechaVisao, comecar, estado: () => ({ pos, view, explorando, N }) };
+})();

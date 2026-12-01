@@ -1,0 +1,34 @@
+APRESENTAÇÃO CBU 2026 — NORTE E NORDESTE NO MAPA UFOLÓGICO BRASILEIRO
+(versão de MOCKUPS — os quadros tracejados mostram onde entra cada mídia)
+
+COMO ABRIR
+  Jeito simples: dois cliques em index.html (Chrome ou Edge). Funciona sem internet.
+  A tela de preparação explica os dois modos: duas telas (Estender) ou uma tela (Duplicar).
+
+INSTALAR COMO APLICATIVO (PC ou celular) E BAIXAR TUDO PARA USO OFFLINE
+  Só funciona pelo endereço https do site publicado (ex.: GitHub Pages).
+  Na tela de preparação: "Baixar tudo para uso offline" e depois "Instalar como aplicativo".
+  No iPhone: Compartilhar -> Adicionar à Tela de Início.
+  "Forçar atualização" apaga a cópia salva no aparelho e baixa tudo de novo.
+
+PUBLICAR NO GITHUB
+  Envie o conteúdo desta pasta, inclusive o arquivos.json (lista do que o aplicativo baixa).
+  Sempre que mudar mídias ou código, o arquivos.json precisa ser regenerado.
+
+TECLAS
+  Avançar: → PageDown Espaço Enter clique-esquerdo   (o clicker usa PageDown)
+  Voltar:  ← PageUp Backspace clique-direito          (o clicker usa PageUp)
+  Esc / O: visão geral (explorar)    B ou . : tela preta    M: mudo    P: tela do apresentador
+  Ao pular para qualquer parte (visão geral, mapa, quadros, roteiro), a apresentação continua dali.
+
+MÍDIAS
+  Coloque os arquivos na pasta "midia" com o nome indicado em midia/LISTA_DE_MIDIAS.txt.
+  Enquanto o arquivo não existir, aparece o mock com a descrição.
+
+PASTAS
+  index.html ........ apresentação (projetor)
+  apresentador.html . tela do apresentador (abre pelo botão; não abra direto)
+  js/conteudo.js .... textos da tela e roteiro (marcas [[ ]] = cliques)
+  js/midias.js ...... lista de mídias, créditos e contato da tela final
+  assets/ ........... logo, fundo e fontes
+  midia/ ............ seus vídeos e fotos

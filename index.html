@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Norte e Nordeste no Mapa Ufológico Brasileiro — CBU 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A1321">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CBU 2026">
+</head>
+<body>
+<div id="palco">
+  <div id="estrelas"></div>
+  <div id="cintilas"></div>
+  <div id="estrelas-veu"></div>
+  <svg id="mapa" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="cenas"></div>
+  <div id="visao"></div>
+  <div id="pilula"><span id="pilula-txt">Explorando</span><button id="pil-volta">→ Voltar ao roteiro</button><button id="pil-adota" class="sec">Seguir roteiro daqui</button></div>
+  <div id="preto"></div>
+</div>
+
+<div id="barra">
+  <button id="barra-ocultar" title="Ocultar a barra">▾</button>
+  <button data-cmd="prev" title="Voltar (←)">◀</button>
+  <button data-cmd="next" title="Avançar (→)">▶</button>
+  <span id="barra-pos">–</span>
+  <button data-cmd="visao" title="Visão geral (Esc / O)">Visão geral</button>
+  <button data-cmd="apresentador" class="dest" title="Abrir tela do apresentador (P)">Tela do apresentador</button>
+  <button data-cmd="tela" title="Tela cheia (F11)">Tela cheia</button>
+  <button data-cmd="mudo" title="Mudo (M)">Som</button>
+  <button data-cmd="ajuda" title="Ajuda (H)">Ajuda</button>
+</div>
+
+<!-- TELA DE PREPARAÇÃO (só aparece ao abrir o arquivo) -->
+<div id="prep" class="tela-info">
+  <div class="caixa-info">
+    <h1><img src="assets/logo_cbu.png" alt="">Preparação da apresentação</h1>
+    <p class="nota">Esta tela some quando você clicar em <b>Começar</b>. O público não vê nada disso se você fizer a preparação antes de projetar.</p>
+    <div class="cols">
+      <div class="modo">
+        <h2>A · Duas telas (recomendado)</h2>
+        <ol>
+          <li>No Windows aperte <kbd>Win</kbd> + <kbd>P</kbd> e escolha <b>Estender</b>.</li>
+          <li>Clique em <b>Abrir tela do apresentador</b>. Abre uma janela com o <b>roteiro com as marcas amarelas</b> — deixe essa janela no notebook, à sua frente.</li>
+          <li>Arraste <b>esta janela</b> para o projetor e aperte <kbd>F11</kbd> (tela cheia).</li>
+          <li>Clique em <b>Começar</b>.</li>
+        </ol>
+        <p class="nota">Na janela do roteiro, clicar em qualquer marca amarela leva o projetor direto para aquele momento.</p>
+      </div>
+      <div class="modo">
+        <h2>B · Uma tela (Duplicar)</h2>
+        <ol>
+          <li>Se não for possível estender, use <kbd>Win</kbd> + <kbd>P</kbd> → <b>Duplicar</b>.</li>
+          <li><b>Não abra</b> a tela do apresentador (o público veria o roteiro).</li>
+          <li>Aperte <kbd>F11</kbd> e clique em <b>Começar</b>.</li>
+          <li>Use o <b>roteiro impresso</b> como guia.</li>
+        </ol>
+        <p class="nota">Tudo funciona igual: clicker, setas, mouse, mapa clicável e visão geral.</p>
+      </div>
+    </div>
+    <div class="modo pwa" id="pwa">
+      <h2>Aplicativo e uso sem internet</h2>
+      <div class="pwa-linha">
+        <div class="pwa-txt">
+          <div class="pwa-versao"><b id="pwa-num">—</b><span id="pwa-pub"></span></div>
+          <div id="pwa-estado">verificando…</div><div class="pwa-barra"><i id="pwa-prog"></i></div>
+          <div class="pwa-datas"><span>Baixado neste aparelho: <b id="pwa-baixado">—</b></span><span>Instalado como aplicativo: <b id="pwa-instalado">—</b></span></div>
+          <div class="nota" id="pwa-det"></div></div>
+        <div class="pwa-bts"><button class="btn" id="pwa-baixar" disabled>⬇ Baixar tudo para uso offline</button>
+          <div class="pwa-par"><button class="btn" id="pwa-instalar" disabled>📲 Instalar como aplicativo</button>
+          <button class="btn" id="pwa-atualizar" disabled title="Apaga a cópia salva neste aparelho e baixa tudo de novo">⟳ Forçar atualização</button></div></div>
+      </div>
+    </div>
+    <div class="botoes">
+      <button class="btn" id="prep-ap">Abrir tela do apresentador</button>
+      <span class="estado-ap" id="prep-ap-est">tela do apresentador: fechada</span>
+      <button class="btn" id="prep-tela">Tela cheia</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="prep-ajuda">Ver teclas</button>
+      <button class="btn grande" id="prep-comecar">Começar ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- AJUDA -->
+<div id="ajuda" class="tela-info oculta">
+  <div class="caixa-info">
+    <h1>Como conduzir</h1>
+    <div class="cols">
+      <div>
+        <h2>Seguir o roteiro</h2>
+        <div class="teclas">
+          <span><kbd>→</kbd> <kbd>PgDn</kbd> <kbd>Espaço</kbd> clique</span><span>avançar (o clicker usa PgDn)</span>
+          <span><kbd>←</kbd> <kbd>PgUp</kbd> botão direito</span><span>voltar (o clicker usa PgUp)</span>
+          <span><kbd>B</kbd> <kbd>.</kbd></span><span>tela preta (liga/desliga)</span>
+          <span><kbd>M</kbd></span><span>silenciar todos os vídeos</span>
+          <span><kbd>Home</kbd> <kbd>End</kbd></span><span>início / fim</span>
+        </div>
+      </div>
+      <div>
+        <h2>Explorar (estilo Prezi)</h2>
+        <div class="teclas">
+          <span><kbd>Esc</kbd> <kbd>O</kbd></span><span>visão geral: clique num tópico (vai ao início dele) ou numa bolinha (vai ao subtópico)</span>
+          <span>pinos do mapa</span><span>clique para abrir qualquer caso</span>
+          <span>quadros da amostra</span><span>clique para abrir o caso</span>
+          <span>depois de pular</span><span>a apresentação continua a partir do ponto escolhido</span>
+          <span><kbd>P</kbd></span><span>abrir tela do apresentador</span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" style="margin-top:20px">Prefira <kbd>F11</kbd> para tela cheia: assim a tecla Esc abre a visão geral em vez de sair da tela cheia. Mova o mouse até a parte de baixo da tela para ver a barra de controles.</p>
+    <div class="botoes"><span style="flex:1"></span><button class="btn grande" id="ajuda-fechar">Fechar</button></div>
+  </div>
+</div>
+
+<script src="js/versao.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/midias.js"></script>
+<script src="js/conteudo.js"></script>
+<script src="js/motor.js"></script>
+</body>
+</html>

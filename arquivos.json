@@ -1,0 +1,212 @@
+{
+"versao": "4bdb6a4815",
+"numero": "v1.1",
+"data": "2026-11-30T21:00",
+"arquivos": [
+{
+"url": "apresentador.html",
+"tam": 8391,
+"h": "1c5c32c8e6f0"
+},
+{
+"url": "assets/estilo.css",
+"tam": 40317,
+"h": "3ad641db6121"
+},
+{
+"url": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
+"tam": 14708,
+"h": "79936b18df9f"
+},
+{
+"url": "assets/fonts/ibm-plex-mono-latin-500-normal.woff2",
+"tam": 14888,
+"h": "b1c8a895f5fd"
+},
+{
+"url": "assets/fonts/inter-latin-400-italic.woff2",
+"tam": 25040,
+"h": "abfa19127a95"
+},
+{
+"url": "assets/fonts/inter-latin-400-normal.woff2",
+"tam": 23664,
+"h": "da03732a27e1"
+},
+{
+"url": "assets/fonts/inter-latin-500-normal.woff2",
+"tam": 24272,
+"h": "51205681a1ba"
+},
+{
+"url": "assets/fonts/inter-latin-600-normal.woff2",
+"tam": 24452,
+"h": "2ede57db1a3a"
+},
+{
+"url": "assets/fonts/oswald-latin-400-normal.woff2",
+"tam": 12248,
+"h": "b2a5bf57bad8"
+},
+{
+"url": "assets/fonts/oswald-latin-500-normal.woff2",
+"tam": 12704,
+"h": "8af401f8e32b"
+},
+{
+"url": "assets/fonts/oswald-latin-600-normal.woff2",
+"tam": 12740,
+"h": "3ab06adc1658"
+},
+{
+"url": "assets/fonts/oswald-latin-700-normal.woff2",
+"tam": 12672,
+"h": "665f37b2d0e8"
+},
+{
+"url": "assets/fundo_cbu.jpg",
+"tam": 263353,
+"h": "60b6ef730a73"
+},
+{
+"url": "assets/logo_cbu.png",
+"tam": 1180726,
+"h": "dbe1eeb7ba4f"
+},
+{
+"url": "icones/apple-touch-icon.png",
+"tam": 37447,
+"h": "feaddd1a739e"
+},
+{
+"url": "icones/icone-192.png",
+"tam": 44917,
+"h": "698e294613e0"
+},
+{
+"url": "icones/icone-512.png",
+"tam": 273308,
+"h": "e06508b2b0c3"
+},
+{
+"url": "icones/icone-maskable-512.png",
+"tam": 168536,
+"h": "1f5b4e0c94c4"
+},
+{
+"url": "index.html",
+"tam": 6562,
+"h": "965f085da7fa"
+},
+{
+"url": "js/apresentador.js",
+"tam": 9091,
+"h": "e71ff8e2e10b"
+},
+{
+"url": "js/conteudo.js",
+"tam": 54136,
+"h": "6b7020be0c57"
+},
+{
+"url": "js/mapa.js",
+"tam": 52449,
+"h": "68f895efd8d7"
+},
+{
+"url": "js/midias.js",
+"tam": 5892,
+"h": "c285a1f60b3f"
+},
+{
+"url": "js/motor.js",
+"tam": 49577,
+"h": "95683646b3a8"
+},
+{
+"url": "js/versao.js",
+"tam": 140,
+"h": "d77a3060f448"
+},
+{
+"url": "manifest.webmanifest",
+"tam": 708,
+"h": "e39db77c81c9"
+},
+{
+"url": "midia/C01_operacao_prato.jpg",
+"tam": 357603,
+"h": "2812e5d4a183"
+},
+{
+"url": "midia/C02_newton_colares.mp4",
+"tam": 6601527,
+"h": "e56890ea14ff"
+},
+{
+"url": "midia/C02_newton_colares_analise.jpg",
+"tam": 170120,
+"h": "49c38fb0d960"
+},
+{
+"url": "midia/C02_newton_visita.jpg",
+"tam": 238134,
+"h": "ea1c2f4185b5"
+},
+{
+"url": "midia/C07_catimbau_2024.mp4",
+"tam": 17607229,
+"h": "13650d0a169a"
+},
+{
+"url": "midia/C08_arcoverde_01.mp4",
+"tam": 2128420,
+"h": "faaee3b45b95"
+},
+{
+"url": "midia/C08_arcoverde_02.mp4",
+"tam": 1019554,
+"h": "a418737de73b"
+},
+{
+"url": "midia/C10_olinda_01.mp4",
+"tam": 7440330,
+"h": "fdd229b103f2"
+},
+{
+"url": "midia/C10_olinda_02.mp4",
+"tam": 4283473,
+"h": "f9855b7404b3"
+},
+{
+"url": "midia/C11_maceio_materia.webp",
+"tam": 999112,
+"h": "96ea8ffb2cc9"
+},
+{
+"url": "midia/C13_igatu.mp4",
+"tam": 146641,
+"h": "c1c89fb2e2e9"
+},
+{
+"url": "midia/F_logo_braufonet.png",
+"tam": 1442415,
+"h": "f3bd405a4b96"
+},
+{
+"url": "midia/V01_memoria_pessoa.mp4",
+"tam": 903267,
+"h": "1fca33a2be9b"
+},
+{
+"url": "midia/V01b_memoria_luzes.mp4",
+"tam": 1056181,
+"h": "f63fe5309b74"
+},
+{
+"url": "midia/V02_paisagem_nne.mp4",
+"tam": 700675,
+"h": "e1f2a074f717"
+}
+]
+}
