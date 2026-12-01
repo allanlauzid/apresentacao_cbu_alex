@@ -776,3 +776,40 @@ body.modo-painel #palco,body.modo-painel #barra{display:none}
 .cena-fundo .rever{left:16px;bottom:12px}.cena-fundo .tem-rever .credito{left:60px}
 .rever-t{display:inline-block;width:.34em;height:.34em;min-width:9px;min-height:9px;border:max(2px,.06em) solid currentColor;border-radius:50%;box-sizing:border-box;margin-left:.4em;vertical-align:middle;opacity:.4;cursor:help;pointer-events:auto}
 .rever-t:hover{opacity:1}
+
+/* ---------- link direto (?apresentacao): sem barra de controles nem ajuda ---------- */
+body.so-apres #barra, body.so-apres #ajuda { display: none !important; }
+#fs-discreto { position: fixed; left: 16px; bottom: 16px; width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1.5px solid rgba(226,198,127,.55); background: rgba(10,19,33,.6); color: var(--ouro-cl); opacity: .2; transition: opacity .25s; z-index: 60; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#fs-discreto:hover, #fs-discreto:focus-visible { opacity: 1; }
+body.cursor-oculto #fs-discreto { cursor: none; }
+#fs-discreto.celular { left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: auto; height: auto; padding: 10px 18px 10px 14px; gap: 10px; opacity: .6; background: rgba(10,19,33,.82); border-color: var(--ouro-cl); border-width: 2px; border-radius: 30px; font-family: Oswald, sans-serif; font-weight: 500; font-size: 19px; letter-spacing: .06em; text-transform: uppercase; }
+#fs-discreto.celular:active { opacity: 1; }
+html:has(body.so-apres) { overscroll-behavior: none; }
+/* celular: aviso para girar / tela cheia */
+#gire { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(ellipse at 50% 30%, #0c1c3a 0%, #000819 75%); color: #eef2f8; }
+#gire.on { display: flex; }
+body.gire-on #fs-discreto { display: none; }
+#gire .g-logo { width: 84px; height: 84px; object-fit: contain; }
+#gire .g-fone { color: var(--ouro-cl); animation: gireFone 2.6s ease-in-out infinite; }
+@keyframes gireFone { 0%, 25% { transform: rotate(0); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+#gire .g-tit { font-family: Oswald, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: .06em; text-transform: uppercase; color: var(--ouro-cl); }
+#gire .g-txt { font-size: 17px; line-height: 1.4; max-width: 320px; color: #d6dbe5; }
+#gire .g-bt { font-family: Oswald, sans-serif; font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #000819; background: var(--ouro-cl); border: none; border-radius: 40px; padding: 15px 26px; max-width: 320px; }
+#gire .g-dica { font-size: 14px; line-height: 1.45; max-width: 320px; color: #9fb0c8; }
+
+/* ---------- selo Kupim Digital (adaptado do site da Braufonet) ----------
+   Último slide: "K" discreto na borda direita. Mouse em cima (ou toque) abre a faixa da direita para a esquerda.
+   Do 3º clique de saída em diante ele abre sozinho e fica aberto, mesmo depois de sair da tela cheia. */
+#kupim-badge-wrap { position: fixed; right: 0; bottom: calc(clamp(56px, 11vh, 120px) + env(safe-area-inset-bottom, 0px)); z-index: 60; height: 64px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; }
+body.ultimo-slide #kupim-badge-wrap { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s ease .5s, visibility 0s; }
+body.gire-on #kupim-badge-wrap { display: none; }
+#kupim-badge { position: absolute; top: 0; right: 0; height: 100%; display: flex; align-items: center; justify-content: flex-start; background: #0f1d31; opacity: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box; text-decoration: none; color: #eff3f8; clip-path: inset(0 0 0 calc(100% - 44px) round 32px); transition: clip-path 1.5s cubic-bezier(.22,1,.36,1), opacity .6s ease, box-shadow .6s ease; box-shadow: 0 4px 14px rgba(0,0,0,0); -webkit-user-select: none; user-select: none; }
+#kupim-badge-wrap:hover #kupim-badge, #kupim-badge-wrap:focus-within #kupim-badge, #kupim-badge-wrap.is-open #kupim-badge { opacity: .94; clip-path: inset(0 0 0 0 round 32px 0 0 32px); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+#kupim-badge:focus-visible { outline: 2px solid #8fdcff; outline-offset: -4px; }
+#kupim-badge .k-logo-spacer { flex: 0 0 44px; width: 44px; height: 44px; }
+.k-logo-wrap { position: absolute; top: 0; right: 0; width: 44px; height: 64px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; opacity: .3; transform: translateX(0) scale(1); transition: transform 1.5s cubic-bezier(.22,1,.36,1), opacity .6s ease; }
+#kupim-badge-wrap:hover .k-logo-wrap, #kupim-badge-wrap:focus-within .k-logo-wrap, #kupim-badge-wrap.is-open .k-logo-wrap { opacity: 1; transform: translateX(calc(-1 * var(--k-shift, 400px))) scale(3); }
+@keyframes k-hue-wave { 0% { filter: hue-rotate(0deg) saturate(1); } 18% { filter: hue-rotate(14deg) saturate(1); } 36% { filter: hue-rotate(0deg) saturate(1); } 54% { filter: hue-rotate(14deg) saturate(1); } 70% { filter: hue-rotate(0deg) saturate(1); } 78% { filter: hue-rotate(100deg) saturate(2.6); } 84% { filter: hue-rotate(160deg) saturate(2.8); } 90% { filter: hue-rotate(160deg) saturate(2.8); } 96% { filter: hue-rotate(60deg) saturate(1.6); } 100% { filter: hue-rotate(0deg) saturate(1); } }
+.k-logo-wrap svg { width: 20px; height: auto; display: block; animation: k-hue-wave 8s ease-in-out infinite; }
+#kupim-badge .badge-text { flex: 0 0 auto; width: max-content; max-width: 500px; padding-left: 2px; padding-right: 35px; font: 400 1rem/1.6 Inter, system-ui, sans-serif; color: #eff3f8; opacity: .94; white-space: normal; text-align: right; }
+#kupim-badge .badge-text b { font-weight: 600; }

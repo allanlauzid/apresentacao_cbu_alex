@@ -1,7 +1,7 @@
 {
-"versao": "33d5a70fe1",
-"numero": "v1.26",
-"data": "2026-12-01T08:40",
+"versao": "99416da5c0",
+"numero": "v1.29",
+"data": "2026-12-01T10:15",
 "arquivos": [
 {
 "url": "apresentador.html",
@@ -10,8 +10,8 @@
 },
 {
 "url": "assets/estilo.css",
-"tam": 60861,
-"h": "8b7baa621213"
+"tam": 66303,
+"h": "8067102ef115"
 },
 {
 "url": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
@@ -95,8 +95,8 @@
 },
 {
 "url": "index.html",
-"tam": 10129,
-"h": "622a6889eaf0"
+"tam": 11583,
+"h": "1eda6bee8133"
 },
 {
 "url": "js/apresentador.js",
@@ -120,13 +120,13 @@
 },
 {
 "url": "js/motor.js",
-"tam": 81882,
-"h": "70a178da4e2d"
+"tam": 88701,
+"h": "4e65a90da395"
 },
 {
 "url": "js/versao.js",
 "tam": 63,
-"h": "6be55c55bfcd"
+"h": "3a463b6b6edf"
 },
 {
 "url": "manifest.webmanifest",

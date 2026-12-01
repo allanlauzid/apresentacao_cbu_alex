@@ -9,8 +9,11 @@ const W = 1920, H = 1080;
 const MINI = location.hash.indexOf('miniatura') >= 0;
 const PROJ = !MINI && location.hash.indexOf('projecao') >= 0;   // janela de projeção aberta pelo "Sim, duas telas"
 // link para compartilhar: ?apresentacao pula a capa e a Preparação e abre direto no slide de título (uma tela)
-const APRES_DIRETO = !MINI && !PROJ && /[?&]apresentacao(?:[=&#]|$)/.test(location.search);
+/* celular: tela de toque e a menor dimensão da tela abaixo de 600 px (tablets e notebooks ficam de fora) */
+const CELULAR = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
+const APRES_DIRETO = !MINI && !PROJ && (CELULAR || /[?&]apresentacao(?:[=&#]|$)/.test(location.search));
 const $ = s => document.querySelector(s);
+if (APRES_DIRETO) document.body.classList.add('so-apres');   // esconde barra e ajuda (CSS)
 const palco = $('#palco'), mapaSvg = $('#mapa'), cenasEl = $('#cenas'), visaoEl = $('#visao');
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -705,7 +708,7 @@ function mostra(c, s, opt = {}) {
   aplicaMapa(cena.mapa ? cena.mapa(s) : null, opt.instant);
   atualizaMidias(); atualizaUI(); enviaEstado();
 }
-function irPara(i) { saidaN = 0; pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
+function irPara(i) { saidaN = 0; seloFecha(); pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
 /* depois do último slide, só o 5º clique tira a apresentação da tela cheia (evita sair sem querer) */
 const CLIQUES_SAIDA = 5;
 let saidaN = 0;
@@ -713,9 +716,13 @@ function proximo() {
   if (!iniciado) return comecar(); if (explorando) return irPara(pos);
   if (pos < N - 1) return irPara(pos + 1);
   saidaN++;
+  if (saidaN >= 3) seloAbre();   /* do 3º clique de saída em diante: o selo da Kupim Digital abre e fica aberto */
   if (saidaN >= CLIQUES_SAIDA) { saidaN = 0; saiTelaCheia(); }
   enviaEstado();
 }
+/* selo Kupim Digital: aberto à força até o mouse passar por cima (ou, no celular, até tocar nele) */
+function seloAbre() { const w = $('#kupim-badge-wrap'); if (w) { w.classList.add('is-open'); w.dataset.forcado = '1'; } }
+function seloFecha() { const w = $('#kupim-badge-wrap'); if (w) { w.classList.remove('is-open'); delete w.dataset.forcado; } }
 function saiTelaCheia() {
   if (document.fullscreenElement) { try { navigator.keyboard && navigator.keyboard.unlock(); } catch (e) {} document.exitFullscreen().catch(() => {}); }
 }
@@ -728,6 +735,7 @@ function abreCaso(id) { const ci = cenaDoCaso(id); if (ci >= 0) explorar(ci, Mat
 
 function atualizaUI() {
   document.body.classList.toggle('explorando', explorando);
+  document.body.classList.toggle('ultimo-slide', iniciado && !explorando && pos === N - 1);
   const c = CENAS[view.c], cp = CENAS[PASSOS[pos].c];
   const t = $('#pilula-txt'); if (t) t.textContent = `Explorando ${c.id} · ${c.nome}  —  roteiro parado em ${cp.id}`;
   const b = $('#barra-pos'); if (b) b.textContent = `${pos + 1}/${N} · ${cp.id}`;
@@ -794,11 +802,17 @@ function abreApresentador() {
   apWin = window.open('apresentador.html', 'apresentador_cbu', 'width=1500,height=950');
   setTimeout(atualizaEstadoAp, 800);
 }
+/* celular: ao entrar em tela cheia, trava na horizontal (só Android/Chrome; no iPhone não existe) */
+let travado = false, avisoEl = null;
+function travaHorizontal() {
+  try { screen.orientation.lock('landscape').then(() => { travado = true; avisoGire(); }).catch(() => { travado = false; avisoGire(); }); } catch (e) { travado = false; }
+}
 function telaCheia() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().then(() => {
+      if (CELULAR) travaHorizontal();
       /* no Chrome/Edge, mantém o Esc para a visão geral (para sair: segurar Esc ou avançar depois do último slide) */
-      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {}
+      if (!APRES_DIRETO) try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {}
     }).catch(() => {});
   } else saiTelaCheia();
 }
@@ -813,6 +827,7 @@ function cliqueRemoto(a) {
   el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy, view: window }));
 }
 function executa(cmd, arg) {
+  if (APRES_DIRETO && ['visao', 'ajuda', 'apresentador'].includes(cmd)) return;   // link direto: só avançar/voltar
   switch (cmd) {
     case 'next': if (visaoAberta()) fechaVisao(); proximo(); break;
     case 'prev': if (visaoAberta()) fechaVisao(); anterior(); break;
@@ -1293,9 +1308,81 @@ addEventListener('message', e => {
   d.focus({ preventScroll: true });
 })();
 
+/* ---------------- selo Kupim Digital ---------------- */
+(function selo() {
+  const wrap = $('#kupim-badge-wrap'), badge = $('#kupim-badge'); if (!wrap || !badge) return;
+  if (MINI) { wrap.remove(); return; }
+  document.querySelectorAll('.kupim-year').forEach(el => { el.textContent = new Date().getFullYear(); });
+  const shift = () => wrap.style.setProperty('--k-shift', Math.max(badge.scrollWidth - 44, 0) + 'px');
+  shift(); addEventListener('load', shift); addEventListener('resize', shift);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(shift);
+  requestAnimationFrame(() => requestAnimationFrame(shift));
+  const toque = matchMedia('(hover: none)').matches;
+  if (!toque) {   /* mouse: ao passar por cima, solta o "aberto à força" e vale o comportamento normal (abre em cima, fecha ao sair) */
+    wrap.addEventListener('mouseenter', () => { if (wrap.dataset.forcado) seloFecha(); });
+    return;
+  }
+  /* toque: aberto à força, o toque fecha; fechado, o 1º toque abre e o 2º segue o link */
+  badge.addEventListener('click', e => {
+    if (wrap.dataset.forcado) { e.preventDefault(); seloFecha(); return; }
+    if (wrap.classList.contains('is-open')) return;
+    e.preventDefault(); wrap.classList.add('is-open');
+    document.addEventListener('click', function fechar(ev) { if (!wrap.contains(ev.target)) { wrap.classList.remove('is-open'); document.removeEventListener('click', fechar); } });
+  });
+})();
+
 /* ---------------- início ---------------- */
 mostra(0, 0, { instant: true, forca: true });
 if (MINI) { ['#prep', '#ajuda', '#barra'].forEach(s => { const x = $(s); if (x) x.remove(); }); }
-if (APRES_DIRETO) comecar();   /* esconde a Preparação e vai ao slide 1 */
+if (APRES_DIRETO) {
+  comecar();   /* esconde a Preparação e vai ao slide 1 */
+  /* botão de tela cheia no canto inferior esquerdo: discreto (20%) no computador, evidente (60%, com rótulo) no celular */
+  if (document.documentElement.requestFullscreen) {
+    const ICO_ENTRA = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    const ICO_SAI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+    const fs = document.createElement('button');
+    fs.id = 'fs-discreto'; fs.type = 'button'; if (CELULAR) fs.classList.add('celular');
+    const poe = on => { fs.innerHTML = (on ? ICO_SAI : ICO_ENTRA) + (CELULAR ? '<span>' + (on ? 'Sair da tela cheia' : 'Tela cheia') + '</span>' : ''); fs.title = fs.ariaLabel = on ? 'Sair da tela cheia' : 'Tela cheia'; };
+    poe(false);
+    fs.addEventListener('click', e => { e.stopPropagation(); fs.blur(); telaCheia(); });
+    document.addEventListener('fullscreenchange', () => { poe(!!document.fullscreenElement); if (!document.fullscreenElement) travado = false; avisoGire(); });
+    document.body.appendChild(fs);
+  }
+  /* celular: deslizar para a esquerda avança, para a direita volta */
+  let tx0 = 0, ty0 = 0, tt0 = 0;
+  palco.addEventListener('touchstart', e => { const t = e.changedTouches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = Date.now(); }, { passive: true });
+  palco.addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - tx0, dy = t.clientY - ty0;
+    if (Date.now() - tt0 < 800 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? proximo() : anterior(); }
+  }, { passive: true });
+  if (CELULAR) montaAvisoGire();
+}
+/* celular na vertical (ou fora da tela cheia): tela pedindo para girar e abrir em tela cheia */
+function montaAvisoGire() {
+  const temFS = !!document.documentElement.requestFullscreen;
+  avisoEl = document.createElement('div'); avisoEl.id = 'gire';
+  avisoEl.innerHTML =
+    '<img class="g-logo" src="assets/logo_cbu.png" alt="CBU">' +
+    '<div class="g-fone" aria-hidden="true"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/></svg></div>' +
+    '<div class="g-tit">Gire o celular</div>' +
+    '<p class="g-txt">Esta apresentação foi feita para ser vista <b>na horizontal</b> e em <b>tela cheia</b>.</p>' +
+    (temFS ? '<button type="button" class="g-bt" id="g-bt">Toque aqui para abrir em tela cheia</button>' +
+             '<p class="g-dica">Se não girar sozinho, desbloqueie a rotação do celular e gire-o de lado.</p>'
+           : '<p class="g-dica"><b>Para ver em tela cheia no iPhone:</b> toque em <b>Compartilhar</b> (o quadrado com a seta) → <b>Adicionar à Tela de Início</b> e abra a apresentação pelo ícone. Ou apenas gire o celular para a horizontal.</p>');
+  document.body.appendChild(avisoEl);
+  const bt = avisoEl.querySelector('#g-bt');
+  if (bt) bt.addEventListener('click', e => { e.stopPropagation(); telaCheia(); });
+  addEventListener('resize', avisoGire); addEventListener('orientationchange', avisoGire);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', avisoGire);
+  avisoGire();
+}
+/* aparece quando o celular está na vertical, a menos que já esteja em tela cheia e travado na horizontal */
+function avisoGire() {
+  if (!avisoEl) return;
+  const vertical = innerHeight > innerWidth;
+  const ok = !!document.fullscreenElement && travado;
+  avisoEl.classList.toggle('on', vertical && !ok);
+  document.body.classList.toggle('gire-on', vertical && !ok);
+}
 window.__apres = { irPara, mostra, explorar, abreVisao, fechaVisao, comecar, estado: () => ({ pos, view, explorando, N }) };
 })();
