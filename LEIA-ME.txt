@@ -3,13 +3,20 @@ APRESENTAÇÃO CBU 2026 — NORTE E NORDESTE NO MAPA UFOLÓGICO BRASILEIRO
 
 COMO ABRIR
   Jeito simples: dois cliques em index.html (Chrome ou Edge). Funciona sem internet.
-  A tela de preparação explica os dois modos: duas telas (Estender) ou uma tela (Duplicar).
+  A preparação pergunta: vai usar uma segunda tela?
+  - Sim, duas telas: abre a janela de projeção -> arraste para o projetor -> "Tela cheia aqui";
+    ponha esta janela em tela cheia -> "Abrir o painel do apresentador". O público vê
+    "Aguardando o início" até você clicar em "Iniciar apresentação" (ou apertar o clicker).
+  - Não, uma tela só: esta janela vira a tela de espera; o 1º clique ou clicker começa.
+  Se o navegador bloquear a janela de projeção, permita pop-ups para o site.
 
-INSTALAR COMO APLICATIVO (PC ou celular) E BAIXAR TUDO PARA USO OFFLINE
-  Só funciona pelo endereço https do site publicado (ex.: GitHub Pages).
-  Na tela de preparação: "Baixar tudo para uso offline" e depois "Instalar como aplicativo".
-  No iPhone: Compartilhar -> Adicionar à Tela de Início.
+INSTALAR COMO APLICATIVO (PC ou celular) — 100% OFFLINE
+  Só funciona pelo endereço https do site publicado (ex.: GitHub Pages), no Chrome ou Edge.
+  Na tela de preparação: "Instalar como aplicativo" -> aceitar o aviso -> ele baixa e confere
+  todos os arquivos -> "Concluir instalação". Sem aceitar, nada é baixado nem instalado.
+  No iPhone: Compartilhar -> Adicionar à Tela de Início; ao abrir pelo ícone, ele pede para baixar.
   "Forçar atualização" apaga a cópia salva no aparelho e baixa tudo de novo.
+  "Remover app e arquivos" apaga tudo e mostra como tirar o ícone (cada sistema).
 
 PUBLICAR NO GITHUB
   Envie o conteúdo desta pasta, inclusive o arquivos.json (lista do que o aplicativo baixa).

@@ -26,22 +26,22 @@ const ESTAGIOS = {
 /* Ordem regional-cronológica: PA → PI → CE → PB → PE → AL → BA */
 const CASOS = [
   { id:'C01', uf:'PA', cidade:'Colares', cid:'colares', titulo:'Operação Prato', data:'set.–nov. 1977', estagio:'oficial', slot:'C01_operacao_prato', itens:[{ slot:'C01_operacao_prato' }],
-    fala:'[[Começamos pelo Pará, em Colares]]: a Operação Prato, entre setembro e novembro de 1977, que acabamos de ver em detalhe. [[Ela é o ponto de partida]] deste mapa. {{complemento a receber}}' },
+    fala:'[[Começamos pelo Pará, em Colares]]: a Operação Prato, entre setembro e novembro de 1977, que acabamos de ver em detalhe. [[Ela é o ponto de partida]] deste mapa. ⟪Há documentos oficiais dessa operação disponíveis para consulta, como o Relatório nº 01, de 25 de novembro de 1977, e o Fundo de Objetos Voadores Não Identificados do Arquivo Nacional.⟫' },
   { id:'C02', uf:'PA', cidade:'Colares', cid:'colares', titulo:'Newton Cardoso', data:'14 set. 2024', estagio:'campo', slot:'C02_newton_colares',
     itens:[{ slot:'C02_newton_visita', rotulo:'foto da visita' },
            { slot:'C02_newton_colares', rotulo:'vídeo', analise:{ t:6.466, still:'midia/C02_newton_colares_analise.jpg', dim:[864,1920], marcas:[[509,606],[576,684]], zoom:4 } }],
     fala:'[[Ainda em Colares, em 14 de setembro de 2024]], a Braufonet esteve com Newton Cardoso. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
-  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'16 dez. 2025', estagio:'literatura', slot:'C03_barras',
-    fala:'[[Seguindo para o Piauí, em Barras]], temos as Luzes de Barras, em 16 de dezembro de 2025. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
-  { id:'C04', uf:'CE', cidade:'Quixadá', cid:'quixada', titulo:'Caso Luís Barroso', data:'3 abr. 1976', estagio:'literatura', slot:'C04_quixada',
-    fala:'[[Em Quixadá, no Ceará]], encontramos o caso atribuído a Luís Barroso, em 3 de abril de 1976. [[É importante reconstruir a cronologia]], identificar os locais e procurar as fontes originais. {{detalhes a receber}}' },
-  { id:'C05', uf:'PB', cidade:'Guarabira', cid:'guarabira', titulo:'Onda de avistamentos', data:'dez. 1995 – 1997', estagio:'literatura', slot:'C05_guarabira',
-    fala:'[[Em Guarabira, na Paraíba]], entre dezembro de 1995 e o último registro em 1997, temos uma onda de avistamentos [[que merece um levantamento organizado]] de datas, locais, testemunhos e possíveis explicações convencionais. {{detalhes a receber}}' },
-  { id:'C06', uf:'PE', cidade:'Garanhuns', cid:'garanhuns', titulo:'Caso Antônio Pau Ferro', data:'10 set. 1965', estagio:'literatura', slot:'C06_garanhuns',
-    fala:'[[Em Pernambuco, começamos por Garanhuns]]: o caso Antônio Pau Ferro, em 10 de setembro de 1965. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
+  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'dez. 2025', rev:true, estagio:'literatura', slot:'C03_barras',
+    fala:'[[Seguindo para o Piauí, em Barras]], temos as Luzes de Barras, ⟪em dezembro de 2025⟫. ⟪Moradores da zona rural, em localidades como Cajazeiras, Lameirão e Malhada de Pedra, relataram luzes recorrentes, e a imprensa já noticiava os relatos em 12 de dezembro. Uma análise técnica publicada em 20 de dezembro associou uma das gravações a satélites Starlink, o que vale para aquela gravação, não necessariamente para os demais relatos.⟫ [[▶ abrir registro]]' },
+  { id:'C04', uf:'CE', cidade:'Quixadá', cid:'quixada', titulo:'Caso Luís Barroso', data:'3 abr. 1976', rev:true, estagio:'literatura', slot:'C04_quixada',
+    fala:'[[Em Quixadá, no Ceará]], encontramos o caso atribuído a Luís Barroso, em 3 de abril de 1976 ⟪(a data mais sustentada pelas fontes; uma reportagem de 2026 indica 26 de abril)⟫. [[É importante reconstruir a cronologia]], identificar os locais e procurar as fontes originais. ⟪Luís Barroso era comerciante e tinha uma propriedade rural na região; o relato fala de um objeto luminoso durante o deslocamento até lá. Ainda falta localizar o recorte original de abril de 1976.⟫' },
+  { id:'C05', uf:'PB', cidade:'Guarabira', cid:'guarabira', titulo:'Onda de avistamentos', data:'final de 1995 – 1997', rev:true, estagio:'literatura', slot:'C05_guarabira',
+    fala:'[[Em Guarabira, na Paraíba]], ⟪do final de 1995 a 1997⟫, temos uma onda de avistamentos [[que merece um levantamento organizado]] de datas, locais, testemunhos e possíveis explicações convencionais. ⟪Em abril de 1996, os relatos chegaram à Assembleia Legislativa da Paraíba, e uma pesquisa presencial foi feita em janeiro de 1997. O início e o último avistamento ainda não estão datados com certeza.⟫' },
+  { id:'C06', uf:'PE', cidade:'Garanhuns', cid:'garanhuns', titulo:'Caso Antônio Pau Ferro', data:'10 set. 1965', rev:true, estagio:'literatura', slot:'C06_garanhuns',
+    fala:'[[Em Pernambuco, começamos por Garanhuns]]: o caso Antônio Pau Ferro, em 10 de setembro de 1965. ⟪Antônio Pau Ferro, tratorista da Prefeitura de Garanhuns, relatou ter visto dois objetos circulares e seres de pequena estatura enquanto trabalhava em sua plantação. Segundo a SBEDV, a data é 10 de setembro; outros catálogos indicam 11, e o município também varia entre as compilações.⟫ [[▶ abrir registro]]' },
   { id:'C07', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Investigação Braufonet', data:'3 nov. 2024', estagio:'campo', slot:'C07_catimbau_2024', itens:[{ slot:'C07_catimbau_2024' }],
     fala:'[[No Vale do Catimbau, em 3 de novembro de 2024]], a Braufonet realizou uma investigação de campo. {{detalhes a receber}} [[▶ abrir registro]]' },
-  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01' }, { slot:'C08_arcoverde_02', rotulo:'vídeo 2', foco:{ x:0.50, y:0.645, k:3 } }],
+  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01', foco:{ x:0.54, y:0.66, k:2.5 } }],
     fala:'[[Em Arcoverde, em junho de 2026]], o astrônomo Marlon Tenório filmou um UAP durante uma noite de observação astronômica. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
   { id:'C09', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Pesquisa de campo', data:'10–12 out. 2026', estagio:'campo', slot:'C09_catimbau_2026',
     fala:'[[De volta ao Vale do Catimbau, de 10 a 12 de outubro de 2026]], uma nova pesquisa de campo, com dois casos ainda em investigação. {{detalhes a receber}} [[▶ abrir registro]]' },
@@ -59,8 +59,8 @@ const CASOS = [
                { id:'fausto', cor:'amarelo', tag:'Testemunho direto', quem:'Fausto', rets:[[763, 4026, 430, 40], [55, 4067, 1135, 41], [55, 4110, 1112, 41], [55, 4152, 1042, 41], [56, 4195, 1101, 41], [56, 4237, 1115, 41], [55, 4281, 1043, 40], [54, 4322, 1110, 41], [55, 4365, 1181, 41], [55, 4408, 642, 40]] },
                { id:'juiz',   cor:'laranja', tag:'Relato indireto',   quem:'Juiz Claudemiro Avelino', rets:[[55, 4667, 1077, 41], [55, 4710, 1142, 39], [55, 4753, 1086, 40], [55, 4796, 1155, 40], [55, 4838, 1116, 40], [55, 4880, 207, 39]] } ] }],
     fala:'[[Em Alagoas, em Maceió]], temos o registro de UAPs em 9 de novembro de 1957. [[Deste caso não existem fotos nem vídeos]]: o que existe são os relatos das testemunhas, e é exatamente aí que o método faz diferença. {{detalhes a receber}}' },
-  { id:'C12', uf:'BA', cidade:'Feira de Santana', cid:'feira', titulo:'Queda de objeto — Beto Lima', data:'12 jan. 1995', estagio:'literatura', slot:'C12_feira',
-    fala:'[[Na Bahia, em Feira de Santana]], temos o relato de queda de objeto associado a Beto Lima, em 12 de janeiro de 1995. [[Aqui, precisamos procurar registros independentes]] e documentação contemporânea. {{detalhes a receber}}' },
+  { id:'C12', uf:'BA', cidade:'Feira de Santana', cid:'feira', titulo:'Queda de objeto — Beto Lima', data:'12 jan. 1995', rev:true, estagio:'literatura', slot:'C12_feira',
+    fala:'[[Na Bahia, em Feira de Santana]], temos o relato de queda de objeto associado a Beto Lima, em 12 de janeiro de 1995. [[Aqui, precisamos procurar registros independentes]] e documentação contemporânea. ⟪Beto Lima procurou a imprensa baiana em janeiro de 1995, e os pesquisadores Alberto Romero e Emanuel Paranhos investigaram o relato. A data aparece como 12 ou 15 de janeiro, e a queda do objeto não está comprovada por documentação independente.⟫' },
   { id:'C13', uf:'BA', cidade:'Igatu · Chapada Diamantina', cid:'igatu', titulo:'Investigação de campo Braufonet', data:'17 set. 2025', estagio:'campo', slot:'C13_igatu', itens:[{ slot:'C13_igatu' }],
     fala:'[[E fechamos em Igatu, na Chapada Diamantina]], com a investigação de campo da Braufonet em 17 de setembro de 2025. {{detalhes a receber}} [[▶ abrir registro]]' }
 ];
@@ -131,7 +131,7 @@ const ficha = (k) => {
   return `<div class="ficha-uf">${k.uf} · ${UFNOME[k.uf]}</div>
     <div class="ficha-tit">${k.titulo}</div>
     <div class="ficha-cid">${k.cidade}</div>
-    <div class="ficha-data">${k.data}</div>
+    <div class="ficha-data">${k.data}${k.rev && window.MARCAR_DOSSIE !== false ? '<i class="rever-t" title="Alexandre Lauzid, revisar"></i>' : ''}</div>
     <div class="selo-est" style="--c:${e.cor}"><i></i>${e.nome}</div>${k.nota ? `<div class="ficha-nota">${k.nota}</div>` : ''}`;
 };
 
@@ -308,7 +308,7 @@ C({ id:'4.2', sec:4, nome:'Relatos e investigação', fundo:{ slot:'F_prato_docs
   <div class="abs etiqueta" data-s="1" style="${P(110, 330)}"><b>01</b>Luzes e objetos no céu</div>
   <div class="abs etiqueta" data-s="2" style="${P(110, 450)}"><b>02</b>Preocupação da população</div>
   <div class="abs etiqueta" data-s="2" style="${P(110, 570)}"><b>03</b>Investigação conduzida por militares</div>
-  <div class="abs carimbo" data-s="3" data-a="carimbo" style="${P(1120, 640)}">Documentação oficial</div>`,
+  <div class="abs carimbo vermelho" data-s="3" data-a="carimbo" style="${P(1120, 640)}">Documentação oficial</div>`,
   roteiro: `[[Naquele período]], moradores da região relataram a observação de [[luzes e objetos no céu]]. Esses acontecimentos despertaram preocupação na população e levaram a uma [[investigação conduzida por militares]].
 Este episódio merece atenção especial não apenas pela dimensão dos relatos, mas também pela existência de [[documentação oficial]] relacionada à investigação.`
 });
@@ -579,7 +579,7 @@ C({ id:'10.1', sec:10, nome:'Três palavras', fundo:'estrelas',
 /* ---------------- 11. ENCERRAMENTO ---------------- */
 C({ id:'11.1', sec:11, nome:'Trajetória', fundo:'estrelas',
   html: `
-  <div class="abs bio" style="${P(260, 200, 1400, 680)}">
+  <div class="abs bio" style="${P(260, 170, 1400, 740)}">
     <div class="bio-foto">${midia('F_alexandre', 'cobre')}</div>
     <div class="bio-txt"><div class="kick-ouro">Palestrante</div><div class="tit-l">Alexandre Lauzid</div>
       <ul data-s="0" data-cascata><li>Pesquisador de fenômenos aéreos anômalos, óvnis e UAPs desde a década de 1970</li>
@@ -605,11 +605,11 @@ Acredito que existe um trabalho importante a realizar e que esse trabalho depend
 
 C({ id:'11.3', sec:11, nome:'Muito obrigado', fundo:'estrelas',
   html: `
-  <div class="abs centro" style="${P(0, 150, 1920)}"><div class="tit-xxl">Muito obrigado</div></div>
-  <div class="abs bio-mini" style="${P(460, 470, 1000)}">
+  <div class="abs centro" style="${P(0, 30, 1920)}"><div class="tit-xxl">Muito obrigado</div></div>
+  <div class="abs bio-mini" style="${P(280, 205, 1360)}">
     <div class="bio-foto">${midia('F_alexandre', 'cobre')}</div>
-    <div><div class="tit-m">Alexandre Lauzid</div><div class="sub">Presidente da Braufonet · Membro da CBU</div><div class="contato">${window.CONTATO || ''}</div></div>
-    <div class="qr">${midia('F_contato_qr', 'contem')}</div></div>
+    <div><div class="tit-m">Alexandre Lauzid</div><div class="sub">Presidente da Braufonet<br>Membro da CBU</div><div class="contato"><svg class="ico-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg><span>${window.CONTATO || ''}</span></div></div>
+    <div class="qr-col"><svg class="ico-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><g transform="translate(6.6 6.6) scale(.45)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g></svg><div class="qr">${midia('F_contato_qr', 'contem')}</div></div></div>
   <div class="abs logos" style="${P(0, 800, 1920)}"><img src="assets/logo_cbu.png" alt="CBU"><div class="logo-brf">${midia('F_logo_braufonet', 'contem')}</div></div>`,
   roteiro: `[[Muito obrigado a todos!]]`
 });

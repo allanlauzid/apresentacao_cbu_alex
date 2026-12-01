@@ -1,17 +1,17 @@
 {
-"versao": "fcfb35e9ad",
-"numero": "v1.4",
-"data": "2026-11-30T22:00",
+"versao": "8f4487a845",
+"numero": "v1.25",
+"data": "2026-12-01T03:12",
 "arquivos": [
 {
 "url": "apresentador.html",
-"tam": 8391,
-"h": "1c5c32c8e6f0"
+"tam": 14474,
+"h": "50b9d62e2398"
 },
 {
 "url": "assets/estilo.css",
-"tam": 43056,
-"h": "278fb9e6e239"
+"tam": 60861,
+"h": "8b7baa621213"
 },
 {
 "url": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
@@ -65,48 +65,48 @@
 },
 {
 "url": "assets/fundo_cbu.jpg",
-"tam": 263353,
-"h": "60b6ef730a73"
+"tam": 269124,
+"h": "e1fcefd4435e"
 },
 {
 "url": "assets/logo_cbu.png",
-"tam": 1180726,
-"h": "dbe1eeb7ba4f"
+"tam": 1186496,
+"h": "48fd1cbec7c2"
 },
 {
 "url": "icones/apple-touch-icon.png",
-"tam": 37447,
-"h": "feaddd1a739e"
+"tam": 43217,
+"h": "85e6dd255251"
 },
 {
 "url": "icones/icone-192.png",
-"tam": 44917,
-"h": "698e294613e0"
+"tam": 50687,
+"h": "e310bad13bc9"
 },
 {
 "url": "icones/icone-512.png",
-"tam": 273308,
-"h": "e06508b2b0c3"
+"tam": 279078,
+"h": "5b4d21e038cc"
 },
 {
 "url": "icones/icone-maskable-512.png",
-"tam": 168536,
-"h": "1f5b4e0c94c4"
+"tam": 174306,
+"h": "38fa229f1790"
 },
 {
 "url": "index.html",
-"tam": 6820,
-"h": "b54f03aa1430"
+"tam": 10129,
+"h": "622a6889eaf0"
 },
 {
 "url": "js/apresentador.js",
-"tam": 9091,
-"h": "e71ff8e2e10b"
+"tam": 19005,
+"h": "9204be58cad7"
 },
 {
 "url": "js/conteudo.js",
-"tam": 54399,
-"h": "646fdf55ea12"
+"tam": 56967,
+"h": "4bc4c285ad33"
 },
 {
 "url": "js/mapa.js",
@@ -115,18 +115,18 @@
 },
 {
 "url": "js/midias.js",
-"tam": 6337,
-"h": "ed15b9037a49"
+"tam": 6924,
+"h": "04df2244e817"
 },
 {
 "url": "js/motor.js",
-"tam": 60889,
-"h": "85c934c59162"
+"tam": 81582,
+"h": "ad99ca7f2fa8"
 },
 {
 "url": "js/versao.js",
-"tam": 62,
-"h": "f14901c80dc6"
+"tam": 63,
+"h": "e4a79250dc80"
 },
 {
 "url": "manifest.webmanifest",
@@ -135,78 +135,158 @@
 },
 {
 "url": "midia/C01_operacao_prato.jpg",
-"tam": 357603,
-"h": "2812e5d4a183"
+"tam": 363374,
+"h": "963d6ebbba19"
 },
 {
 "url": "midia/C02_newton_colares.mp4",
-"tam": 6601527,
-"h": "e56890ea14ff"
+"tam": 4477326,
+"h": "fe70e0eb2cc9"
 },
 {
 "url": "midia/C02_newton_colares_analise.jpg",
-"tam": 170120,
-"h": "49c38fb0d960"
+"tam": 175891,
+"h": "19f94a2d96d0"
 },
 {
 "url": "midia/C02_newton_visita.jpg",
-"tam": 238134,
-"h": "ea1c2f4185b5"
+"tam": 243905,
+"h": "a547b050567c"
+},
+{
+"url": "midia/C03_barras.jpg",
+"tam": 172105,
+"h": "166263399082"
+},
+{
+"url": "midia/C04_quixada.jpg",
+"tam": 288406,
+"h": "195f2d0caa26"
+},
+{
+"url": "midia/C05_guarabira.jpg",
+"tam": 190934,
+"h": "ab3a9aa37aa6"
 },
 {
 "url": "midia/C07_catimbau_2024.mp4",
-"tam": 11728820,
-"h": "b271769d2bf1"
+"tam": 7071118,
+"h": "d93315df73ad"
 },
 {
 "url": "midia/C08_arcoverde_01.mp4",
-"tam": 2380587,
-"h": "7c0fefaccb09"
-},
-{
-"url": "midia/C08_arcoverde_02.mp4",
-"tam": 1136152,
-"h": "ea04c1e55546"
+"tam": 1158131,
+"h": "68c602a8905b"
 },
 {
 "url": "midia/C10_olinda_01.mp4",
-"tam": 7440330,
-"h": "fdd229b103f2"
+"tam": 3731039,
+"h": "7ee0fa15680c"
 },
 {
 "url": "midia/C10_olinda_02.mp4",
-"tam": 4283473,
-"h": "f9855b7404b3"
+"tam": 2121481,
+"h": "f18ef9c6bd03"
 },
 {
 "url": "midia/C11_maceio_materia.webp",
-"tam": 999112,
-"h": "96ea8ffb2cc9"
+"tam": 1004880,
+"h": "632136ed9e1a"
+},
+{
+"url": "midia/C12_feira.jpg",
+"tam": 437205,
+"h": "bceb01984046"
 },
 {
 "url": "midia/C13_igatu.mp4",
-"tam": 146641,
-"h": "c1c89fb2e2e9"
+"tam": 134488,
+"h": "d1939090ea82"
+},
+{
+"url": "midia/F_alexandre.webp",
+"tam": 1357292,
+"h": "2fddb574705d"
+},
+{
+"url": "midia/F_contato_qr.png",
+"tam": 100038,
+"h": "5e3c86a79752"
 },
 {
 "url": "midia/F_logo_braufonet.png",
-"tam": 1442415,
-"h": "f3bd405a4b96"
+"tam": 1448185,
+"h": "fedd8b7d29ac"
+},
+{
+"url": "midia/F_prato_docs_01.jpg",
+"tam": 234181,
+"h": "e8f633e59f32"
+},
+{
+"url": "midia/F_prato_docs_02.jpg",
+"tam": 164856,
+"h": "360cff99fa58"
+},
+{
+"url": "midia/F_prato_docs_03.jpg",
+"tam": 178876,
+"h": "c2ca2143633d"
 },
 {
 "url": "midia/V01_memoria_pessoa.mp4",
-"tam": 903267,
-"h": "1fca33a2be9b"
+"tam": 443784,
+"h": "963d90e58cae"
 },
 {
 "url": "midia/V01b_memoria_luzes.mp4",
-"tam": 1056181,
-"h": "f63fe5309b74"
+"tam": 574264,
+"h": "a129ddd3a258"
 },
 {
 "url": "midia/V02_paisagem_nne.mp4",
-"tam": 700675,
-"h": "e1f2a074f717"
+"tam": 304653,
+"h": "4c99a3f28323"
+},
+{
+"url": "midia/V03_mesa_investigador.mp4",
+"tam": 641746,
+"h": "176d3a407af0"
+},
+{
+"url": "midia/V04_colares_1977.mp4",
+"tam": 521863,
+"h": "3522ba3b4d0b"
+},
+{
+"url": "midia/V05_equipe_campo.mp4",
+"tam": 1231799,
+"h": "651f1eed218f"
+},
+{
+"url": "midia/V06_documentar.mp4",
+"tam": 459609,
+"h": "e4a3cbb1372b"
+},
+{
+"url": "midia/V07_ceu_telescopio.mp4",
+"tam": 611913,
+"h": "6efb74c69e27"
+},
+{
+"url": "midia/V08_preservar.mp4",
+"tam": 443718,
+"h": "beef559740f3"
+},
+{
+"url": "midia/V09_arquivo.mp4",
+"tam": 793073,
+"h": "6f98193f0026"
+},
+{
+"url": "midia/V10_transparencia.mp4",
+"tam": 732202,
+"h": "d15e6a50e45f"
 }
 ]
 }

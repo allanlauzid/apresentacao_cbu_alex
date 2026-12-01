@@ -7,6 +7,7 @@ const A = window.APRES, M = window.MAPA, MID = window.MIDIAS || {};
 const CENAS = A.CENAS, PASSOS = A.PASSOS, N = PASSOS.length;
 const W = 1920, H = 1080;
 const MINI = location.hash.indexOf('miniatura') >= 0;
+const PROJ = !MINI && location.hash.indexOf('projecao') >= 0;   // janela de projeção aberta pelo "Sim, duas telas"
 const $ = s => document.querySelector(s);
 const palco = $('#palco'), mapaSvg = $('#mapa'), cenasEl = $('#cenas'), visaoEl = $('#visao');
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -14,6 +15,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 /* ---------------- estado ---------------- */
 let pos = 0, view = { c: 0, s: 0 }, explorando = false, iniciado = MINI, preto = false, mudo = false, somLiberado = false;
 let inicioTs = 0, apWin = null;
+let esperando = false, modoPainel = false, projWin = null, painelFrame = null, projSt = null, projVisto = 0;
 
 /* ---------------- escala do palco ---------------- */
 let escalaAtual = 1;
@@ -25,7 +27,8 @@ function encaixaInfo() {
     if (c.closest('.oculta')) return;
     const z = c.style.zoom; c.style.zoom = '';
     const w = c.offsetWidth, h = c.offsetHeight; if (!w) { c.style.zoom = z; return; }
-    const k = Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h);
+    const t = c.parentElement, pt = parseFloat(getComputedStyle(t).paddingTop) || 0;
+    const k = Math.min(1, (innerWidth - 24) / w, (innerHeight - pt - 24) / h);
     c.style.zoom = k < 1 ? k.toFixed(4) : '';
   });
 }
@@ -550,6 +553,7 @@ function hidrata(el) {
     } else { const im = document.createElement('img'); im.onload = () => ajustaPainel(el); im.src = r.url; im.alt = ''; el.appendChild(im); }
     if (info.ia) el.insertAdjacentHTML('beforeend', '<div class="selo-ia">ilustração</div>');
     else if (info.credito) el.insertAdjacentHTML('beforeend', `<div class="credito">${info.credito}</div>`);
+    if (info.rever && window.MARCAR_DOSSIE !== false) { el.classList.add('tem-rever'); el.insertAdjacentHTML('beforeend', '<span class="rever" title="Alexandre Lauzid, revisar">∘</span>'); }
     if (el._aoCarregar) { const f = el._aoCarregar; el._aoCarregar = null; if (el._video && el._video.videoWidth) f(); else if (el._video) el._video.addEventListener('loadedmetadata', f, { once: true }); }
     atualizaMidias();
   });
@@ -559,12 +563,47 @@ function hidrata(el) {
    CENAS
    ===================================================================== */
 const raizes = [];
+/* FUNDOS CONTÍNUOS: cada fundo (vídeo ou escuro) existe uma vez só, numa camada fora das cenas.
+   Cenas vizinhas com o mesmo fundo compartilham a camada (o vídeo segue tocando, só o véu muda).
+   Na troca entre fundos diferentes, o novo entra por cima e o antigo só sai depois: a galáxia nunca aparece no meio. */
+const fundosEl = $('#fundos'), camadas = {};
+let camAtual = null, zCam = 1;
+const chaveFundo = c => c.fundo === 'escuro' ? 'escuro' : (c.fundo && typeof c.fundo === 'object') ? c.fundo.slot : null;
+function veuDe(c, s) {
+  let v = c.fundo.veu ?? .4;
+  if (c.fundo.veuPasso) Object.keys(c.fundo.veuPasso).map(Number).sort((a, b) => a - b).forEach(k => { if (s >= k) v = c.fundo.veuPasso[k]; });
+  return v;
+}
+function criaCamada(c) {
+  const k = chaveFundo(c); if (!k || camadas[k]) return;
+  const el = document.createElement('div'); el.className = 'fundo-cam';
+  el.innerHTML = k === 'escuro' ? '<div class="cena-fundo escuro"></div>'
+    : `<div class="cena-fundo"><div class="midia fundo" data-slot="${k}" data-mudo="1"></div><div class="veu" style="opacity:${c.fundo.veu ?? .4}"></div></div>`;
+  fundosEl.appendChild(el);
+  camadas[k] = { k, el, midia: el.querySelector('.midia'), veu: el.querySelector('.veu'), vivo: false, prox: false, t: 0 };
+}
+function fundoPara(ci, s) {
+  const c = CENAS[ci], k = chaveFundo(c), nova = k ? camadas[k] : null;
+  if (nova === camAtual) return;
+  const ant = camAtual; camAtual = nova;
+  if (nova) {
+    clearTimeout(nova.t); nova.vivo = true;
+    const visivelAgora = nova.el.classList.contains('on') || nova.el.classList.contains('saindo') || nova.el.classList.contains('some');
+    if (!visivelAgora && nova.veu && c.fundo) { nova.veu.style.transition = 'none'; nova.veu.style.opacity = veuDe(c, s); void nova.veu.offsetWidth; nova.veu.style.transition = ''; }
+    nova.el.style.zIndex = ++zCam;
+    nova.el.classList.remove('some', 'saindo'); nova.el.classList.add('on');
+  }
+  if (ant) {
+    clearTimeout(ant.t);
+    if (nova) { ant.el.classList.remove('on', 'some'); ant.el.classList.add('saindo'); }
+    else { ant.el.classList.remove('on', 'saindo'); ant.el.classList.add('some'); }
+    ant.t = setTimeout(() => { ant.el.classList.remove('saindo', 'some'); ant.vivo = false; atualizaMidias(); }, nova ? 1100 : 800);
+  }
+}
 CENAS.forEach((c, i) => {
   const r = document.createElement('div'); r.className = 'cena'; r.dataset.i = i;
-  let fundo = '';
-  if (c.fundo === 'escuro') fundo = '<div class="cena-fundo escuro"></div>';
-  else if (c.fundo && typeof c.fundo === 'object') fundo = `<div class="cena-fundo"><div class="midia fundo" data-slot="${c.fundo.slot}" data-mudo="1"></div><div class="veu" style="opacity:${c.fundo.veu ?? .4}"></div></div>`;
-  r.innerHTML = fundo + c.html;
+  criaCamada(c);
+  r.innerHTML = c.html;
   r.querySelectorAll('[data-cascata]').forEach(g => [...g.children].forEach((ch, j) => ch.style.transitionDelay = (j * .17) + 's'));
   r._els = [...r.querySelectorAll('[data-s],[data-e],[data-c]')];
   r._midias = [...r.querySelectorAll('.midia')];
@@ -593,13 +632,21 @@ function aplicaPasso(ci, s) {
     if (el.dataset.c) el.dataset.c.split(';').forEach(p => { const [n, cls] = p.trim().split(/\s+/); el.classList.toggle(cls, s >= +n); });
   });
   if (c.passo) c.passo(s, r);
-  if (c.fundo && c.fundo.veuPasso) {
-    let v = c.fundo.veu ?? .4; Object.keys(c.fundo.veuPasso).map(Number).sort((a, b) => a - b).forEach(k => { if (s >= k) v = c.fundo.veuPasso[k]; });
-    const veu = r.querySelector('.veu'); if (veu) veu.style.opacity = v;
-  }
+  const cam = camadas[chaveFundo(c)];
+  if (cam && cam.veu && c.fundo) cam.veu.style.opacity = veuDe(c, s);
 }
 
+function atualizaCamadas(parado) {
+  const kp = view.c + 1 < CENAS.length ? chaveFundo(CENAS[view.c + 1]) : null;
+  Object.values(camadas).forEach(cam => {
+    const v = cam.midia && cam.midia._video; if (!v) return;
+    if (cam.vivo && !parado) { v.preload = 'auto'; v.muted = true; v.play().catch(() => {}); }
+    else { v.pause(); if (cam.k === kp) v.preload = 'auto'; }
+  });
+}
 function atualizaMidias() {
+  atualizaCamadas(esperando || modoPainel);
+  if (esperando || modoPainel) { raizes.forEach(r => r._midias.forEach(el => { if (el._video) { el._video.pause(); el._vis = false; } })); return; }
   raizes.forEach((r, i) => {
     const ativa = i === view.c, prox = i === view.c + 1;
     r._midias.forEach(el => {
@@ -649,15 +696,24 @@ function mostra(c, s, opt = {}) {
       else if (r.classList.contains('ativa')) { r.classList.remove('ativa'); r.classList.toggle('saindo-tras', c < i); }
     });
   }
+  fundoPara(c, s);
   aplicaPasso(c, s);
   const cena = CENAS[c];
   zoomUF = opt.zoom || null;
   aplicaMapa(cena.mapa ? cena.mapa(s) : null, opt.instant);
   atualizaMidias(); atualizaUI(); enviaEstado();
 }
-function irPara(i) { pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
-function proximo() { if (!iniciado) return comecar(); if (explorando) return irPara(pos); if (pos < N - 1) irPara(pos + 1); else saiTelaCheia(); }
-/* depois do último slide, o próximo clique tira a apresentação da tela cheia */
+function irPara(i) { saidaN = 0; pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
+/* depois do último slide, só o 5º clique tira a apresentação da tela cheia (evita sair sem querer) */
+const CLIQUES_SAIDA = 5;
+let saidaN = 0;
+function proximo() {
+  if (!iniciado) return comecar(); if (explorando) return irPara(pos);
+  if (pos < N - 1) return irPara(pos + 1);
+  saidaN++;
+  if (saidaN >= CLIQUES_SAIDA) { saidaN = 0; saiTelaCheia(); }
+  enviaEstado();
+}
 function saiTelaCheia() {
   if (document.fullscreenElement) { try { navigator.keyboard && navigator.keyboard.unlock(); } catch (e) {} document.exitFullscreen().catch(() => {}); }
 }
@@ -724,7 +780,9 @@ visaoEl.addEventListener('click', e => {
 function comecar() {
   if (iniciado) return;
   iniciado = true; somLiberado = true; inicioTs = Date.now();
-  $('#prep').classList.add('oculta');
+  const pr = $('#prep'); if (pr) pr.classList.add('oculta');
+  const gp = $('#guia-proj'); if (gp) gp.classList.remove('on');
+  esperando = false; document.body.classList.remove('esperando'); document.body.classList.add('iniciado');
   irPara(0);
 }
 function alternaPreto() { preto = !preto; atualizaUI(); enviaEstado(); }
@@ -765,6 +823,7 @@ function executa(cmd, arg) {
     case 'comecar': comecar(); break;
     case 'apresentador': abreApresentador(); break;
     case 'tela': telaCheia(); break;
+    case 'iniciar': if (!iniciado) comecar(); break;
     case 'ajuda': alternaAjuda(); break;
     case 'clique': cliqueRemoto(arg || {}); break;
   }
@@ -773,12 +832,14 @@ function executa(cmd, arg) {
 if (!MINI) {
   document.addEventListener('keydown', e => {
     const k = e.key;
-    if (k === 'F5' || (k === 'r' && e.ctrlKey)) { e.preventDefault(); if (!iniciado) comecar(); return; }
+    if (modoPainel) { teclaPainel(e); return; }
+    if (k === 'F5' || (k === 'r' && e.ctrlKey)) { e.preventDefault(); return; }
     if (k === 'F11') { e.preventDefault(); telaCheia(); return; }
     if (k === 'F12') return;
     if (!$('#ajuda').classList.contains('oculta')) { if (['Escape', 'h', 'H', '?', 'Enter'].includes(k)) { alternaAjuda(false); e.preventDefault(); } return; }
     if (!iniciado) {
-      if (['ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); comecar(); }
+      // só a tela de espera (modo uma tela) começa pelo clicker; a projeção começa pelo painel
+      if (esperando && !PROJ && ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); comecar(); }
       return;
     }
     let h = true;
@@ -796,7 +857,7 @@ if (!MINI) {
   });
 
   palco.addEventListener('click', e => {
-    if (!iniciado) return;
+    if (!iniciado) { if (esperando && !PROJ) comecar(); return; }
     const nav = e.target.closest('[data-ir-caso]');
     if (nav) { e.stopPropagation(); const k = A.CASOS[+nav.dataset.irCaso]; if (k) abreCaso(k.id); return; }
     const tile = e.target.closest('.tile.on');
@@ -812,10 +873,8 @@ if (!MINI) {
   $('#pil-adota').addEventListener('click', e => { e.stopPropagation(); adotar(); });
 
   document.querySelectorAll('#barra [data-cmd]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); b.blur(); executa(b.dataset.cmd); }));
-  $('#prep-ap').onclick = abreApresentador;
   $('#prep-tela').onclick = telaCheia;
   $('#prep-ajuda').onclick = () => alternaAjuda(true);
-  $('#prep-comecar').onclick = comecar;
   $('#ajuda-fechar').onclick = () => alternaAjuda(false);
 
   // barra e cursor
@@ -857,21 +916,121 @@ if (!MINI) {
    ===================================================================== */
 function enviaEstado() {
   if (MINI || !apWin || apWin.closed) return;
-  try { apWin.postMessage({ t: 'estado', pos, view, explorando, preto, mudo, iniciado, inicioTs, visao: visaoAberta(), zoom: zoomUF }, '*'); } catch (e) {}
+  try { apWin.postMessage({ t: 'estado', pos, view, explorando, preto, mudo, iniciado, inicioTs, visao: visaoAberta(), zoom: zoomUF, saida: (iniciado && !explorando && pos === N - 1) ? CLIQUES_SAIDA - saidaN : 0 }, '*'); } catch (e) {}
 }
-function atualizaEstadoAp() {
-  const el = $('#prep-ap-est'); if (!el) return;
-  const ok = apWin && !apWin.closed;
-  el.textContent = ok ? 'tela do apresentador: conectada ✓' : 'tela do apresentador: fechada';
-  el.classList.toggle('ok', !!ok);
+function atualizaEstadoAp() {}
+
+/* =====================================================================
+   ASSISTENTE DE PREPARAÇÃO
+   1) pergunta: duas telas ou uma?
+   2a) uma tela: esta janela vira a tela de espera (em tela cheia); o 1º clique começa
+   2b) duas telas: abre a janela de projeção (com instruções para arrastar e pôr em
+       tela cheia); esta janela acompanha, vai para tela cheia e vira o painel do
+       apresentador — sem recarregar (recarregar sairia da tela cheia)
+   ===================================================================== */
+const cheiaAqui = () => !!document.fullscreenElement || (innerHeight >= screen.height - 2 && innerWidth >= screen.width - 2);
+function etapa(id) { document.querySelectorAll('.pp-etapa').forEach(x => x.classList.toggle('on', x.id === 'et-' + id)); }
+function mostraEspera(on) { esperando = on; document.body.classList.toggle('esperando', on); atualizaMidias(); }
+function textoTelas() {
+  const el = $('#pp-telas-tx'); if (!el) return;
+  const ext = window.screen && 'isExtended' in window.screen ? window.screen.isExtended : null;
+  el.classList.toggle('ok', ext === true);
+  el.innerHTML = ext === true ? '✓ Duas telas detectadas (projetor em modo Estender).'
+    : ext === false ? 'Só uma tela detectada. Para usar o projetor como segunda tela: <kbd>Win</kbd> + <kbd>P</kbd> → <b>Estender</b>.'
+    : 'Para usar o projetor como segunda tela, no Windows: <kbd>Win</kbd> + <kbd>P</kbd> → <b>Estender</b>.';
 }
-setInterval(atualizaEstadoAp, 2000);
+function abreProjecao() {
+  const w = 1100, h = 660;
+  projWin = window.open('index.html#projecao', 'cbu_projecao', `popup=yes,width=${w},height=${h},left=${(screen.availLeft || 0) + 80},top=${(screen.availTop || 0) + 80}`);
+  projSt = null; projVisto = 0;
+  if (!projWin) $('#dj-aberta-tx').innerHTML = '<span style="color:#F0A35E">O navegador bloqueou a janela. Permita pop-ups para este site (ícone na barra de endereço) e clique em “Abrir de novo”.</span>';
+  atualizaDuas();
+}
+function projNaOutraTela() {
+  if (!projSt) return false;
+  const cx = projSt.wx + projSt.ww / 2, cy = projSt.wy + projSt.wh / 2;
+  const L = screen.availLeft || 0, T = screen.availTop || 0;
+  return cx < L || cx > L + screen.width || cy < T || cy > T + screen.height;
+}
+function marca(id, ok, chip) { const li = $('#' + id); if (!li) return; li.classList.toggle('feito', !!ok); if (chip != null) $('#' + id + '-chip').textContent = chip; }
+function atualizaDuas() {
+  if (!$('#et-duas')) return;
+  const aberta = !!projWin && !projWin.closed, viva = aberta && Date.now() - projVisto < 4000;
+  marca('dj-aberta', viva, aberta ? (viva ? 'aberta ✓' : 'abrindo…') : 'fechada');
+  $('#dj-reabrir').hidden = aberta;
+  const outra = viva && projNaOutraTela(), cheia = viva && projSt.cheia;
+  marca('dj-outra', outra || (cheia && !('isExtended' in screen)), outra ? 'na outra tela ✓' : 'nesta tela');
+  marca('dj-cheia', cheia, cheia ? 'tela cheia ✓' : 'janela comum');
+  const esta = cheiaAqui();
+  marca('dj-esta', esta, esta ? 'tela cheia ✓' : 'janela comum');
+  $('#dj-esta-bt').hidden = esta;
+  const falta = [!viva && 'a projeção não está aberta', viva && !cheia && 'a projeção ainda não está em tela cheia', !esta && 'esta janela não está em tela cheia'].filter(Boolean);
+  $('#dj-aviso').textContent = falta.length ? 'Ainda falta: ' + falta.join(' · ') + '.' : '';
+}
+function entraPainel() {
+  modoPainel = true; document.body.classList.add('modo-painel');
+  const pr = $('#prep'); if (pr) pr.classList.add('oculta');
+  atualizaMidias();
+  painelFrame = document.createElement('iframe');
+  painelFrame.id = 'painel-ap'; painelFrame.src = 'apresentador.html#embutido'; painelFrame.allow = 'fullscreen';
+  painelFrame.addEventListener('load', () => { try { painelFrame.contentWindow.focus(); } catch (e) {} });
+  document.body.appendChild(painelFrame);
+}
+/* no modo painel, teclas apertadas fora do roteiro (ex.: clicker) vão para a projeção */
+function teclaPainel(e) {
+  const k = e.key, m = { ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev', Backspace: 'prev', Escape: 'visao', o: 'visao', O: 'visao', b: 'preto', B: 'preto', '.': 'preto', m: 'mudo', M: 'mudo' };
+  if (k === 'F11') { e.preventDefault(); telaCheia(); return; }
+  if (m[k] && projWin && !projWin.closed) { e.preventDefault(); projWin.postMessage({ t: 'cmd', a: m[k] }, '*'); }
+}
+if (!MINI && !PROJ && $('#op-duas')) {
+  textoTelas();
+  try { if (window.screen && screen.addEventListener) screen.addEventListener('change', textoTelas); } catch (e) {}
+  $('#op-uma').onclick = () => { telaCheia(); $('#prep').classList.add('oculta'); mostraEspera(true); };
+  $('#op-duas').onclick = () => { etapa('duas'); abreProjecao(); };
+  $('#dj-reabrir').onclick = abreProjecao;
+  $('#dj-esta-bt').onclick = telaCheia;
+  $('#dj-voltar').onclick = () => { if (projWin && !projWin.closed) projWin.close(); projWin = null; etapa('pergunta'); };
+  $('#dj-avancar').onclick = entraPainel;
+  $('#pp-abre-app').onclick = () => $('#pp-app-dlg').classList.add('on');
+  $('#pp-app-fecha').onclick = () => $('#pp-app-dlg').classList.remove('on');
+  $('#pp-app-dlg').addEventListener('click', e => { if (e.target.id === 'pp-app-dlg') e.currentTarget.classList.remove('on'); });
+  setInterval(atualizaDuas, 700);
+  document.addEventListener('fullscreenchange', atualizaDuas); addEventListener('resize', atualizaDuas);
+}
+/* janela de projeção: instruções até ficar em tela cheia; depois, tela de espera */
+if (PROJ) {
+  const pr = $('#prep'); if (pr) pr.remove();
+  document.title = 'Projeção — ' + document.title;
+  mostraEspera(true);
+  const gp = $('#guia-proj');
+  const guia = () => gp.classList.toggle('on', !iniciado && !cheiaAqui());
+  $('#gp-cheia').onclick = e => { e.stopPropagation(); telaCheia(); };
+  const avisa = () => { if (window.opener && !window.opener.closed) try { window.opener.postMessage({ t: 'proj', cheia: cheiaAqui(), wx: screenX, wy: screenY, ww: outerWidth, wh: outerHeight, iniciado }, '*'); } catch (e) {} };
+  document.addEventListener('fullscreenchange', () => { guia(); avisa(); });
+  addEventListener('resize', () => { guia(); avisa(); });
+  setInterval(avisa, 1000); guia(); avisa();
+}
+
 addEventListener('message', e => {
   const d = e.data || {};
+  if (!MINI && !PROJ) {
+    if (painelFrame && e.source === painelFrame.contentWindow) {        // painel → projeção
+      if (d.t === 'telaPainel') return telaCheia();
+      if (d.t === 'reabrirProj') return abreProjecao();
+      if (projWin && !projWin.closed) projWin.postMessage(d, '*');
+      return;
+    }
+    if (projWin && e.source === projWin) {                               // projeção → painel
+      if (d.t === 'proj') { projSt = d; projVisto = Date.now(); atualizaDuas(); return; }
+      if (painelFrame) painelFrame.contentWindow.postMessage(d, '*');
+      return;
+    }
+  }
   if (MINI) {
     if (d.t === 'mostrar') {
       if (d.pos != null) pos = d.pos;
       explorando = !!d.explorando; preto = !!d.preto;
+      document.body.classList.toggle('esperando', d.iniciado === false);
       mostra(d.c, d.s, { instant: true, forca: true, zoom: d.zoom });
       if (d.visao) abreVisao(); else fechaVisao();
     }
@@ -882,81 +1041,108 @@ addEventListener('message', e => {
 });
 
 /* =====================================================================
-   PWA: instalar como aplicativo e baixar tudo para uso sem internet
+   PWA: "Instalar como aplicativo" = baixar TUDO + conferir + instalar.
+   - nada é baixado sem a pessoa aceitar o aviso;
+   - o manifest (que torna o site instalável) só é ligado depois que todos os
+     arquivos estão salvos e conferidos — assim não dá para instalar pela metade;
+   - "Remover app e arquivos" apaga tudo e mostra como tirar o ícone, por sistema.
    ===================================================================== */
 (function pwa() {
   if (MINI) return;
-  const est = $('#pwa-estado'), det = $('#pwa-det'), prog = $('#pwa-prog'), bBaixar = $('#pwa-baixar'), bInst = $('#pwa-instalar'), bAtual = $('#pwa-atualizar');
+  const est = $('#pwa-estado'), det = $('#pwa-det'), prog = $('#pwa-prog'), bInst = $('#pwa-instalar'), bAtual = $('#pwa-atualizar'), bRem = $('#pwa-remover');
   if (!est) return;
   const V = window.VERSAO || { numero: '?', data: '' };
   const MB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
   const quando = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
   $('#pwa-num').textContent = V.numero;
+  const resumo = t => { const r = $('#pp-app-resumo'); if (r) r.textContent = t; };
+  resumo(V.numero);
   $('#pwa-pub').textContent = 'publicada em ' + quando(V.data);
-  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const estado = (t, cls) => { est.textContent = t; est.className = cls || ''; };
+  const noApp = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+  const estado = (t, cls) => { est.innerHTML = t; est.className = cls || ''; };
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+  /* sistema e navegador, para as instruções certas */
+  const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || '';
+  const SO = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Android/.test(ua) ? 'android' : /CrOS/.test(ua) ? 'chromeos' : /Windows/.test(ua + plat) ? 'windows'
+    : /Mac/.test(ua + plat) ? 'mac' : 'linux';
+  const NAV = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'navegador';
+  const instalavel = 'onbeforeinstallprompt' in window;   // Chrome, Edge, Opera, Samsung Internet (Android/PC)
+
+  /* caixa de aviso dentro da tela de preparação (sem os pop-ups do navegador) */
+  const modal = $('#pwa-modal');
+  function pergunta(tit, html, botoes) {
+    return new Promise(res => {
+      $('#pm-tit').textContent = tit; $('#pm-txt').innerHTML = html;
+      const bx = $('#pm-bts'); bx.innerHTML = '';
+      botoes.forEach(([rot, val, cls]) => {
+        const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = rot;
+        b.onclick = e => { e.stopPropagation(); modal.classList.remove('on'); res(val); }; bx.appendChild(b);
+      });
+      modal.classList.add('on');
+    });
+  }
+
   if (!HTTP || !('serviceWorker' in navigator) || !window.caches) {
-    estado('Aberto direto do arquivo: a apresentação funciona normalmente, mas instalar e baixar não estão disponíveis assim.', 'aviso');
+    estado('Aberto direto do arquivo: a apresentação funciona normalmente, mas instalar como aplicativo não está disponível assim.', 'aviso');
     det.innerHTML = 'Aberto pelo index.html, tudo já está neste computador e funciona sem internet. Para instalar como aplicativo (PC ou celular), abra pelo endereço <b>https</b> do site.';
     return;
   }
-  navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  /* instalar */
-  let pedido = null;
-  const mostraInstalado = () => {
-    const quandoInst = lsGet('cbu-instalado-em');
-    $('#pwa-instalado').textContent = quandoInst ? quando(quandoInst) : (instalado ? 'sim' : 'não');
-  };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; if (!instalado) bInst.disabled = false; });
-  addEventListener('appinstalled', () => { lsSet('cbu-instalado-em', new Date().toISOString()); bInst.disabled = true; bInst.textContent = '✓ Instalado'; mostraInstalado(); });
-  if (instalado) { bInst.disabled = true; bInst.textContent = '✓ Rodando como aplicativo'; if (!lsGet('cbu-instalado-em')) lsSet('cbu-instalado-em', new Date().toISOString()); }
-  else if (ios) det.innerHTML = 'No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.';
-  bInst.onclick = async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice.catch(() => {}); pedido = null; bInst.disabled = true; };
-  mostraInstalado();
-
-  /* baixar tudo */
+  /* ---------- situação dos arquivos salvos neste aparelho ---------- */
   const chave = u => new URL(u, location.href).href;
   const IDX = chave('__indice_offline');
-  async function situacao() {
-    const L = await listaPronta; if (!L) return null;
-    const c = await caches.open('cbu-midia-v1'), n = await caches.open('cbu-nucleo-v1');
-    const idxR = await c.match(IDX), idx = idxR ? await idxR.json() : {};
+  let lista = null;
+  async function pegaLista() {
+    try { const r = await fetch('arquivos.json', { cache: 'no-store' }); if (r.ok) return lista = await r.json(); } catch (e) {}
+    return lista = (await listaPronta) || lista;
+  }
+  async function situacao(conferir) {
+    const L = lista || await pegaLista(); if (!L) return null;
+    // não cria caches vazios só para olhar: nada é guardado antes de a pessoa aceitar
+    const existe = (await caches.has('cbu-midia-v1')) && (await caches.has('cbu-nucleo-v1'));
+    const c = existe || conferir === 'criar' ? await caches.open('cbu-midia-v1') : null, n = c ? await caches.open('cbu-nucleo-v1') : null;
+    const idxR = c ? await c.match(IDX) : null, idx = idxR ? await idxR.json() : {};
     let ok = 0, okB = 0, tot = 0;
     for (const a of L.arquivos) {
       tot += a.tam;
-      if (idx[a.url] === a.h && (await (a.url.startsWith('midia/') ? c : n).match(chave(a.url)))) { ok++; okB += a.tam; }
+      if (idx[a.url] !== a.h) continue;
+      if (!c) continue;
+      const r = await (a.url.startsWith('midia/') ? c : n).match(chave(a.url)); if (!r) continue;
+      if (conferir === true) { const t = (await r.blob()).size; if (t !== a.tam) { delete idx[a.url]; continue; } }
+      ok++; okB += a.tam;
     }
-    return { L, idx, c, n, ok, okB, tot, falta: L.arquivos.length - ok };
+    return { L, idx, c, n, ok, okB, tot, falta: L.arquivos.length - ok, nunca: !idx.__meta && ok === 0 };
   }
-  async function mostra() {
-    const s = await situacao();
-    if (!s) { estado('Não foi possível ler a lista de arquivos.', 'aviso'); return; }
-    bAtual.disabled = false;
-    const meta = s.idx.__meta;
-    $('#pwa-baixado').textContent = meta ? `${quando(meta.baixadoEm)} · ${meta.numero}` : 'ainda não';
-    // versão mais nova publicada do que a que está salva neste aparelho
-    if (s.L.numero && s.L.numero !== V.numero) $('#pwa-pub').innerHTML = `publicada em ${quando(V.data)} · <span class="nova">versão mais nova disponível: ${s.L.numero}</span>`;
-    prog.style.width = (100 * s.okB / s.tot) + '%';
-    if (!s.falta) { estado(`✓ Tudo salvo neste aparelho (${MB(s.tot)}) — funciona sem internet.`, 'ok'); bBaixar.textContent = '✓ Tudo baixado'; bBaixar.disabled = true; }
-    else {
-      const atualizacao = s.ok > 0;
-      estado(atualizacao ? `Há ${s.falta} arquivo(s) novos ou alterados para baixar (${MB(s.tot - s.okB)}).` : `${s.ok} de ${s.L.arquivos.length} arquivos salvos neste aparelho (${MB(s.okB)} de ${MB(s.tot)}).`, atualizacao ? 'aviso' : '');
-      bBaixar.disabled = false; bBaixar.textContent = `⬇ ${atualizacao ? 'Baixar atualização' : 'Baixar tudo para uso offline'} (${MB(s.tot - s.okB)})`;
-    }
+  const completo = s => s && s.falta === 0;
+
+  /* o manifest só entra quando está tudo salvo (ou já rodando como aplicativo) */
+  function ligaManifest() {
+    if (document.querySelector('link[rel="manifest"]')) return;
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
   }
+  async function registraSW() { try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) {} }
+
+  /* ---------- instalação ---------- */
+  let pedido = null, baixando = false, cancelar = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; mostra(); });
+  addEventListener('appinstalled', () => { lsSet('cbu-instalado-em', new Date().toISOString()); pedido = null; mostra(); });
+
   async function baixar() {
-    bBaixar.disabled = true; bAtual.disabled = true;
+    baixando = true; cancelar = false; mostraBotoes(null);
+    await registraSW();
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
-    const s = await situacao(); if (!s) return;
+    await pegaLista();
+    const s = await situacao('criar'); if (!s) { baixando = false; estado('Sem conexão com o site: não foi possível baixar agora.', 'aviso'); return mostra(); }
     let feito = s.okB, erros = 0;
     for (const a of s.L.arquivos) {
+      if (cancelar) break;
       const cache = a.url.startsWith('midia/') ? s.c : s.n;
       if (s.idx[a.url] === a.h && (await cache.match(chave(a.url)))) continue;
-      estado(`Baixando ${a.url.split('/').pop()}…`);
+      estado(`Baixando ${a.url.split('/').pop()}… <span class="pwa-pct">${Math.round(100 * feito / s.tot)}%</span>`);
       try {
         const r = await fetch(a.url, { cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
@@ -965,35 +1151,144 @@ addEventListener('message', e => {
         feito += a.tam; prog.style.width = (100 * feito / s.tot) + '%';
       } catch (e) { erros++; }
     }
-    if (!erros) { s.idx.__meta = { numero: s.L.numero || V.numero, data: s.L.data || V.data, versao: s.L.versao, baixadoEm: new Date().toISOString() }; await s.c.put(IDX, new Response(JSON.stringify(s.idx))); }
+    if (!cancelar) {
+      estado('Conferindo os arquivos salvos…');
+      const v = await situacao(true);
+      await v.c.put(IDX, new Response(JSON.stringify(v.idx)));
+      if (completo(v)) {
+        v.idx.__meta = { numero: v.L.numero || V.numero, data: v.L.data || V.data, versao: v.L.versao, baixadoEm: new Date().toISOString() };
+        await v.c.put(IDX, new Response(JSON.stringify(v.idx)));
+        lsSet('cbu-offline', '1');
+      } else erros = Math.max(erros, v.falta);
+    }
+    baixando = false;
     await mostra();
-    if (erros) estado(`${erros} arquivo(s) não baixaram — verifique a conexão e clique de novo.`, 'aviso');
+    if (cancelar) estado('Download cancelado. O aplicativo não foi instalado.', 'aviso');
+    else if (erros) estado(`${erros} arquivo(s) não baixaram ou vieram incompletos — verifique a conexão e clique de novo.`, 'aviso');
   }
-  bBaixar.onclick = baixar;
 
-  /* forçar atualização: apaga a cópia salva, reinstala o service worker e baixa tudo de novo */
+  const TXT_IOS = 'No iPhone/iPad a instalação é feita pelo Safari: toque em <b>Compartilhar</b> <span class="pm-ico">⬆︎</span> → <b>Adicionar à Tela de Início</b>. Depois <b>abra o aplicativo pelo ícone</b>: ele pede para baixar os arquivos (o app da tela de início tem armazenamento próprio).';
+  async function clicaInstalar() {
+    const s = await situacao(false);
+    // já está tudo salvo: só falta a janela de instalação do navegador
+    if (completo(s) && pedido) { pedido.prompt(); const r = await pedido.userChoice.catch(() => ({})); pedido = null; if (r && r.outcome === 'accepted') lsSet('cbu-instalado-em', new Date().toISOString()); return mostra(); }
+    if (completo(s) && !noApp) {
+      if (SO === 'ios') return pergunta('Instalar no iPhone/iPad', TXT_IOS, [['Entendi', 1, 'grande']]);
+      return pergunta('Quase lá', `Os arquivos já estão salvos. Se a janela de instalação não abrir, use o ícone de instalar na barra de endereço do ${NAV} (⊕ ou 🖥︎) ou o menu ⋮ → <b>Instalar</b>.`, [['Ok', 1, 'grande']]);
+    }
+    if (SO === 'ios' && !noApp) return pergunta('Instalar no iPhone/iPad', TXT_IOS, [['Entendi', 1, 'grande']]);
+    const tam = s ? MB(s.tot - s.okB) : 'todos os arquivos';
+    let aviso = `Para funcionar <b>100% sem internet</b>, ${noApp ? 'o aplicativo' : 'a instalação'} vai baixar <b>todos os arquivos da apresentação (${tam})</b>, incluindo vídeos e imagens, e guardar neste aparelho.<br><br>Se você não aceitar, nada é baixado${noApp ? '' : ' e o aplicativo não é instalado'}.`;
+    if (!instalavel && !noApp) aviso += `<br><br><span class="pm-alerta">O ${NAV} não instala sites como aplicativo. Os arquivos ficam salvos e a apresentação funciona sem internet <b>neste navegador</b>. Para ter o ícone de aplicativo, use Chrome ou Edge.</span>`;
+    const c = navigator.connection; if (c && (c.type === 'cellular' || c.saveData)) aviso += '<br><br><span class="pm-alerta">Você parece estar nos dados móveis.</span>';
+    const ok = await pergunta(noApp ? 'Baixar para uso offline' : 'Instalar como aplicativo', aviso, [['Cancelar', 0], [noApp || !instalavel ? `Baixar (${tam})` : `Baixar e instalar (${tam})`, 1, 'grande']]);
+    if (!ok) return;
+    await baixar();
+    if (completo(await situacao(false))) {
+      ligaManifest();
+      if (!noApp && instalavel) estado('✓ Tudo salvo e conferido. Clique em <b>Concluir instalação</b>.', 'ok');
+    }
+  }
+  bInst.onclick = () => { if (baixando) { cancelar = true; return; } clicaInstalar(); };
+
+  /* ---------- remover tudo + instruções para tirar o ícone ---------- */
+  const PASSOS_REMOVER = {
+    windows: `<ol><li>Abra o aplicativo <b>CBU 2026</b>.</li><li>No topo da janela, clique no menu <b>⋮</b> (ou <b>⋯</b> no Edge) → <b>Desinstalar</b>.</li></ol><p>Ou: <b>Configurações do Windows → Aplicativos → Aplicativos instalados</b> → procure <b>CBU 2026</b> → <b>Desinstalar</b>.</p>`,
+    mac: `<ol><li>Abra o aplicativo <b>CBU 2026</b>.</li><li>No topo da janela, clique no menu <b>⋮</b> → <b>Desinstalar</b>.</li></ol><p>Ou, no Finder: pasta <b>Aplicativos → Aplicativos do ${NAV === 'Edge' ? 'Edge' : 'Chrome'}</b> → arraste <b>CBU 2026</b> para o Lixo.</p>`,
+    android: `<ol><li>Na tela inicial, <b>toque e segure</b> o ícone <b>CBU 2026</b>.</li><li>Toque em <b>Desinstalar</b> (ou arraste o ícone até <b>Desinstalar</b>).</li></ol>`,
+    ios: `<ol><li>Na Tela de Início, <b>toque e segure</b> o ícone <b>CBU 2026</b>.</li><li>Toque em <b>Remover App</b> → <b>Apagar da Tela de Início</b>.</li></ol>`,
+    chromeos: `<ol><li>Abra o <b>Inicializador</b> (tecla de busca).</li><li>Clique com o botão direito em <b>CBU 2026</b> → <b>Desinstalar</b>.</li></ol>`,
+    linux: `<ol><li>Abra o aplicativo <b>CBU 2026</b>.</li><li>No topo da janela, clique no menu <b>⋮</b> → <b>Desinstalar</b>.</li></ol>`
+  };
+  const NOME_SO = { windows: 'Windows', mac: 'macOS', android: 'Android', ios: 'iPhone/iPad', chromeos: 'Chromebook', linux: 'Linux' };
+  bRem.onclick = async () => {
+    const s = await situacao(false);
+    const ok = await pergunta('Remover aplicativo e arquivos', `Isso apaga <b>todos os arquivos da apresentação salvos neste aparelho</b>${s && s.okB ? ` (${MB(s.okB)})` : ''}. Depois disso ela só funciona com internet.<br><br>Em seguida mostramos como tirar o ícone do aplicativo — por segurança, nenhum site consegue desinstalar um aplicativo sozinho.`, [['Cancelar', 0], ['Apagar tudo', 1, 'perigo']]);
+    if (!ok) return;
+    estado('Apagando…');
+    for (const k of await caches.keys()) await caches.delete(k);
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    ['cbu-offline', 'cbu-instalado-em'].forEach(lsDel);
+    prog.style.width = '0%';
+    await pergunta(`Arquivos apagados ✓ — agora tire o ícone (${NOME_SO[SO]})`, PASSOS_REMOVER[SO] + `<p class="pm-nota">Se o aplicativo nunca foi instalado neste aparelho, não há mais nada a fazer.</p>`, [['Recarregar a página', 1, 'grande']]);
+    location.reload();
+  };
+
+  /* ---------- forçar atualização: apaga a cópia salva e baixa tudo de novo ---------- */
   bAtual.onclick = async () => {
     try { const r = await fetch('arquivos.json', { cache: 'no-store' }); if (!r.ok) throw 0; }
-    catch (e) { estado('Sem conexão com o site/servidor: não dá para atualizar agora. A cópia salva continua funcionando.', 'aviso'); return; }
-    if (!confirmaAtualizacao()) return;
-    bAtual.disabled = true; estado('Apagando a cópia salva e recarregando…');
+    catch (e) { estado('Sem conexão com o site: não dá para atualizar agora. A cópia salva continua funcionando.', 'aviso'); return; }
+    const ok = await pergunta('Forçar atualização', 'Apaga a cópia salva neste aparelho e baixa <b>tudo de novo</b> da versão publicada. Use se algo parecer desatualizado.', [['Cancelar', 0], ['Atualizar agora', 1, 'grande']]);
+    if (!ok) return;
+    estado('Apagando a cópia salva e recarregando…');
     for (const k of await caches.keys()) await caches.delete(k);
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
     try { sessionStorage.setItem('cbu-rebaixar', '1'); } catch (e) {}
     location.reload();
   };
-  function confirmaAtualizacao() {
-    // confirmação sem caixa de diálogo do navegador: segundo clique em até 4 s
-    if (bAtual.dataset.armado) { delete bAtual.dataset.armado; return true; }
-    bAtual.dataset.armado = '1'; bAtual.textContent = 'Clique de novo para confirmar';
-    setTimeout(() => { if (bAtual.dataset.armado) { delete bAtual.dataset.armado; bAtual.textContent = '⟳ Forçar atualização'; } }, 4000);
-    return false;
+
+  /* ---------- tela ---------- */
+  function mostraBotoes(s) {
+    const temAlgo = s && s.okB > 0;
+    bAtual.disabled = baixando || !temAlgo; bRem.disabled = baixando || !(temAlgo || noApp || lsGet('cbu-instalado-em'));
+    bInst.disabled = false; bInst.classList.toggle('grande', false);
+    if (baixando) { bInst.textContent = '✕ Cancelar download'; return; }
+    if (noApp) { bInst.textContent = completo(s) ? '✓ Aplicativo instalado' : `⬇ Baixar para uso offline (${MB(s.tot - s.okB)})`; bInst.disabled = completo(s); return; }
+    if (completo(s)) {
+      if (lsGet('cbu-instalado-em') && !pedido) { bInst.textContent = '✓ Instalado neste aparelho'; bInst.disabled = true; }
+      else { bInst.textContent = '✔ Concluir instalação'; bInst.classList.add('grande'); }
+      return;
+    }
+    if (s && !s.nunca) { bInst.textContent = `⬇ Atualizar o aplicativo (${MB(s.tot - s.okB)})`; return; }
+    bInst.textContent = '📲 Instalar como aplicativo';
+  }
+  async function mostra() {
+    const s = await situacao(false);
+    if (!s) { estado('Não foi possível ler a lista de arquivos.', 'aviso'); return; }
+    if (baixando) return;
+    const meta = s.idx.__meta;
+    $('#pwa-baixado').textContent = completo(s) ? `${s.ok}/${s.L.arquivos.length} · ${quando(meta && meta.baixadoEm)}` : s.ok ? `${s.ok}/${s.L.arquivos.length} (incompleto)` : 'nenhum';
+    const inst = lsGet('cbu-instalado-em');
+    $('#pwa-instalado').textContent = noApp ? 'sim (aberto como aplicativo)' : inst ? quando(inst) : 'não';
+    if (s.L.numero && s.L.numero !== V.numero) $('#pwa-pub').innerHTML = `publicada em ${quando(V.data)} · <span class="nova">versão mais nova disponível: ${s.L.numero}</span>`;
+    prog.style.width = (100 * s.okB / s.tot) + '%';
+    resumo(completo(s) ? `${V.numero} · 100% offline ✓` : s.ok ? `${V.numero} · atualização disponível` : `${V.numero} · instalar`);
+    if (completo(s)) { ligaManifest(); estado(`✓ 100% offline — ${s.L.arquivos.length} arquivos (${MB(s.tot)}) salvos e conferidos neste aparelho.`, 'ok'); }
+    else if (s.nunca) estado(noApp ? `Para funcionar sem internet, falta baixar ${MB(s.tot)}.` : `Instale como aplicativo para usar <b>100% sem internet</b> (${MB(s.tot)}).`, noApp ? 'aviso' : '');
+    else estado(`Há ${s.falta} arquivo(s) novos ou alterados (${MB(s.tot - s.okB)}). Atualize para continuar 100% offline.`, 'aviso');
+    det.innerHTML = SO === 'ios' && !noApp ? 'No iPhone/iPad: Compartilhar → <b>Adicionar à Tela de Início</b>, depois abra pelo ícone.' : '';
+    mostraBotoes(s);
   }
 
-  mostra().then(() => {
+  (async () => {
+    // só usa o service worker se a pessoa já aceitou baixar antes (ou se está aberto como aplicativo)
+    const jaReg = (await navigator.serviceWorker.getRegistrations()).length > 0;
+    if (jaReg || noApp || lsGet('cbu-offline')) registraSW();
+    await mostra();
     let rebaixar = null; try { rebaixar = sessionStorage.getItem('cbu-rebaixar'); sessionStorage.removeItem('cbu-rebaixar'); } catch (e) {}
-    if (rebaixar) baixar();
-  });
+    if (rebaixar) { await baixar(); if (completo(await situacao(false))) ligaManifest(); return; }
+    // aberto como aplicativo e faltando arquivos (ex.: iPhone, ou atalho criado sem passar pelo botão): oferece baixar
+    const s = await situacao(false);
+    if (noApp && s && !completo(s)) clicaInstalar();
+  })();
+})();
+
+/* ---------------- tela de descanso ---------------- */
+(function descanso() {
+  const d = $('#descanso'); if (!d) return;
+  if (MINI || PROJ) { d.remove(); return; }
+  let saiu = false;
+  const sai = () => {
+    if (saiu) return; saiu = true;
+    d.classList.add('fora');
+    document.removeEventListener('keydown', tecla, true);
+    setTimeout(() => d.remove(), 700);
+    const q = $('#op-duas'); if (q) setTimeout(() => q.focus({ preventScroll: true }), 50);
+  };
+  const tecla = e => { if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; if (e.key !== 'F11') { e.preventDefault(); e.stopPropagation(); } sai(); };
+  d.addEventListener('click', e => { e.stopPropagation(); sai(); });
+  document.addEventListener('keydown', tecla, true);
+  d.focus({ preventScroll: true });
 })();
 
 /* ---------------- início ---------------- */

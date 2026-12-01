@@ -5,50 +5,99 @@
 <title>Tela do apresentador — CBU 2026</title>
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-html,body{overflow:hidden;background:#07101f}
-body{font-size:var(--fs,24px);display:flex;flex-direction:column;height:100vh;user-select:none}
-header{display:flex;align-items:center;gap:22px;padding:10px 20px;background:#0a1321;border-bottom:1px solid rgba(185,151,78,.5);flex:none}
-header .marca{font-family:Oswald;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro)}
-header .con{font-family:Plex;font-size:14px;color:#F0A35E}
-header .con.ok{color:#8FD3A8}
-header .onde{flex:1;font-family:Oswald;font-size:26px;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .onde small{font-family:Plex;font-size:16px;color:var(--suave);margin-left:12px}
-.relogios{display:flex;gap:18px;align-items:baseline;font-family:Plex}
-.relogios .h{font-size:34px;color:#fff}
-.relogios .cr{font-size:26px;color:var(--ouro-cl)}
-.relogios button{background:none;border:1px solid rgba(185,151,78,.5);color:var(--suave);font-size:12px;padding:3px 8px;border-radius:4px}
-.controles{display:flex;gap:10px;padding:10px 20px;background:#0c1628;border-bottom:1px solid rgba(185,151,78,.25);flex:none;flex-wrap:wrap;align-items:center}
-.controles button{background:#16233d;border:1px solid rgba(185,151,78,.55);color:#fff;font-family:Oswald;font-size:20px;letter-spacing:.04em;text-transform:uppercase;padding:10px 18px;border-radius:7px}
-.controles button:hover{background:#24365c}
-.controles button.grande{background:var(--ouro);color:#000819;font-weight:600;padding:10px 30px}
-.controles button.on{background:#7a2a2a;border-color:#e88}
-.controles .sp{flex:1}
-.secoes{display:flex;gap:6px;padding:8px 20px;flex:none;flex-wrap:wrap;background:#0a1321}
-.secoes button{background:transparent;border:1px solid rgba(185,151,78,.35);color:#c9d0dc;font-family:Inter;font-size:14px;padding:5px 10px;border-radius:20px}
-.secoes button b{font-family:Plex;color:var(--ouro);margin-right:5px}
-.secoes button.atual{background:rgba(185,151,78,.25);border-color:var(--ouro-cl);color:#fff}
-main{flex:1;display:grid;grid-template-columns:1fr 560px;min-height:0}
-#rot{overflow-y:auto;padding:24px 40px 60vh;scroll-behavior:smooth}
-.ajuda-ap{background:rgba(185,151,78,.1);border:1px solid rgba(185,151,78,.45);border-radius:8px;padding:14px 18px;font-size:16px;line-height:1.5;color:#dfe4ec;margin-bottom:26px;position:relative}
-.ajuda-ap b{color:var(--ouro-cl)}
+/* PAINEL DO APRESENTADOR — o roteiro é o protagonista; o resto fica discreto */
+:root{--chrome:#060b15;--chrome-linha:rgba(154,166,186,.14);--ghost:#aeb7c6;--fs:26px}
+html,body{overflow:hidden;background:var(--chrome)}
+body{display:flex;flex-direction:column;height:100vh;user-select:none;color:var(--texto)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ouro-cl);outline-offset:2px}
+
+/* cabeçalho: nome + conexão no centro, relógios à direita */
+.cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:5px 18px;border-bottom:1px solid var(--chrome-linha);flex:none}
+.cab-centro{display:flex;align-items:baseline;gap:14px;justify-self:center}
+.cab .marca{font-family:Oswald;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+.cab .con{font-family:Plex;font-size:14px;color:#F0A35E}
+.cab .con.ok{color:#8FD3A8}
+.relogios{justify-self:end;display:flex;gap:14px;align-items:baseline;font-family:Plex}
+.relogios .h{font-size:24px;color:#cfd6e2}
+.relogios .cr{font-size:20px;color:var(--ouro-cl)}
+.relogios button{background:none;border:1px solid var(--chrome-linha);color:var(--suave);font-size:12px;padding:2px 8px;border-radius:4px}
+
+/* seções: ocupam a largura toda */
+.secoes{display:flex;gap:5px;padding:6px 12px;flex:none;border-bottom:1px solid var(--chrome-linha)}
+.secoes button{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;background:transparent;border:1px solid var(--chrome-linha);color:#9aa3b2;font-family:Inter;font-size:var(--fsec,16px);padding:6px .55em;border-radius:20px;transition:background .2s,color .2s,border-color .2s}
+.secoes button b{font-family:Plex;font-weight:500;color:#7d8697;margin-right:6px}
+.secoes button:hover{color:#e3e8ef;border-color:rgba(185,151,78,.45)}
+.secoes button.atual{background:rgba(185,151,78,.16);border-color:rgba(226,198,127,.6);color:#fff}
+.secoes button.atual b{color:var(--ouro-cl)}
+
+/* faixa (projeção em espera / desconectada) */
+.faixa{display:none;align-items:center;gap:18px;padding:10px 22px;flex:none;font-size:18px;line-height:1.4}
+.faixa.on{display:flex}
+.faixa span{flex:1}
+.faixa.espera{background:#221d0e;border-bottom:1px solid rgba(185,151,78,.6);color:#f3ead0}
+.faixa.espera b{color:var(--ouro-cl)}
+.faixa.perdida{background:#331c0e;border-bottom:1px solid #F0A35E;color:#ffe1c8}
+.faixa button{background:var(--ouro);color:#000819;border:0;border-radius:7px;font-family:Oswald;font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;padding:9px 20px}
+.faixa button:hover{background:var(--ouro-cl)}
+.faixa small{font-family:Plex;font-size:13px;color:var(--suave)}
+
+/* área principal: roteiro (destaque) + coluna das miniaturas (sem rolagem) */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 12px var(--lado,560px);min-height:0}
+/* divisor entre o roteiro e as miniaturas: arrastar em qualquer altura, ou pela alça do meio */
+#divisor{position:relative;cursor:col-resize;touch-action:none;background:transparent}
+#divisor::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--chrome-linha);transition:background .2s,width .2s}
+#divisor:hover::before,body.arrastando #divisor::before{width:2px;background:rgba(226,198,127,.55)}
+#alca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:12px;height:54px;padding:0;border-radius:6px;border:1px solid rgba(154,166,186,.28);background:#0d1626;cursor:col-resize;opacity:.55;transition:opacity .2s,border-color .2s,background .2s;
+  background-image:radial-gradient(circle,#7d8697 1.2px,transparent 1.6px);background-size:6px 8px;background-position:center;background-repeat:repeat-y}
+#divisor:hover #alca,#alca:focus-visible,body.arrastando #alca{opacity:1;border-color:rgba(226,198,127,.6)}
+body.arrastando,body.arrastando *{cursor:col-resize !important;user-select:none !important}
+body.foco #divisor::before{background:transparent}
+body.foco #alca{opacity:.12}
+#rot-area{position:relative;min-height:0;background:#0b1423}
+#rot{height:100%;overflow-y:auto;padding:26px 48px 60vh;scroll-behavior:smooth;user-select:text;-webkit-user-select:text}
+#alerta{display:none;position:absolute;left:24px;right:24px;top:14px;z-index:3;background:#3a2a10;border:1.5px solid #F0A35E;border-radius:8px;padding:12px 16px;font-size:17px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#alerta.on{display:block}
+#alerta button{margin-top:8px;margin-right:8px;background:var(--ouro);color:#000819;border:none;padding:7px 14px;border-radius:5px;font-family:Oswald;font-size:16px;text-transform:uppercase}
+#alerta button.sec{background:transparent;color:var(--ouro-cl);border:1px solid var(--ouro)}
+
+.ajuda-ap{border:1px solid var(--chrome-linha);border-radius:8px;padding:12px 40px 12px 16px;font-size:15px;line-height:1.5;color:#9aa3b2;margin-bottom:24px;position:relative}
+.ajuda-ap b{color:#c9d0dc}
 .ajuda-ap button{position:absolute;right:10px;top:8px;background:none;border:none;color:var(--suave);font-size:18px}
-.bloco{padding:18px 22px;margin:0 0 14px;border-left:4px solid transparent;border-radius:4px;transition:background .4s}
-.bloco.atual{background:rgba(42,91,208,.12);border-left-color:var(--ouro-cl)}
-.bloco h3{font-family:Oswald;font-weight:500;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:var(--ouro);margin-bottom:8px;cursor:pointer}
-.bloco h3 span{font-family:Plex;color:var(--suave);margin-right:10px}
-.sec-tit{font-family:Oswald;font-size:1.1em;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(185,151,78,.4)}
-.bloco p{font-size:1em;line-height:1.6;color:#d7dce6;margin-bottom:.5em}
+.sec-tit{font-family:Oswald;font-size:1.05em;letter-spacing:.08em;text-transform:uppercase;color:#7d8697;margin:36px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--chrome-linha)}
+.bloco{padding:16px 22px;margin:0 0 12px;border:1px solid transparent;border-radius:10px;transition:background .4s,border-color .4s,opacity .4s}
+.bloco h3{font-family:Oswald;font-weight:500;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#7d8697;margin-bottom:8px;cursor:pointer}
+.bloco h3 span{font-family:Plex;margin-right:10px}
+.bloco p{font-size:var(--fs);line-height:1.6;color:#7a8496;margin-bottom:.5em;cursor:pointer;border-radius:4px;transition:background .2s,color .4s}
+.bloco p:hover{background:rgba(255,255,255,.03)}
+/* o bloco atual é o que importa: texto claro e fundo levemente destacado */
+.bloco.atual{background:rgba(42,91,208,.13);border-color:rgba(226,198,127,.28)}
+.bloco.atual h3{color:var(--ouro-cl)}
+.bloco.atual p{color:#f2f5f9}
+.bloco.pisca{animation:piscabloco .9s ease-out}
+@keyframes piscabloco{0%{background:rgba(226,198,127,.3)}100%{background:rgba(42,91,208,.13)}}
 mark{background:#ffe14a;color:#14110a;padding:1px 5px;border-radius:4px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bloco:not(.atual) mark{background:#9c8a35;color:#15120a}
 mark sup{font-family:Plex;font-size:.55em;font-weight:600;margin-right:4px;vertical-align:.4em}
-mark.passado{background:#6d6430;color:#e8e2c0}
-mark.atual{background:#ffe14a;outline:3px solid #fff;outline-offset:2px}
+mark.passado,.bloco:not(.atual) mark.passado{background:#5d5631;color:#d9d3b4}
+mark.atual{background:#ffe14a;outline:3px solid #7CF29A;outline-offset:2px}
 mark.proximo{animation:pisca 1.2s ease-in-out infinite;outline:3px dashed #ffe14a;outline-offset:3px}
 @keyframes pisca{50%{background:#fff3a0}}
 mark:hover{filter:brightness(1.1);outline:2px solid #fff}
-.pend{color:#8a93a3;font-style:italic;background:rgba(255,255,255,.05);padding:0 6px;border-radius:3px}
-aside{border-left:1px solid rgba(185,151,78,.3);padding:16px;overflow-y:auto;background:#0a1321}
-aside h4{font-family:Oswald;font-weight:500;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);margin:6px 0 8px}
-.mini{width:528px;height:297px;position:relative;overflow:hidden;border:1px solid rgba(185,151,78,.5);background:#000;margin-bottom:10px}
+.rever-t{display:inline-block;width:9px;height:9px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box;margin-left:5px;vertical-align:middle;opacity:.4;cursor:help}.rever-t:hover{opacity:1}
+.pend{color:#7d8697;font-style:italic;background:rgba(255,255,255,.04);padding:0 6px;border-radius:3px}
+
+aside{display:flex;flex-direction:column;gap:8px;padding:12px 16px 12px 6px;overflow:hidden;min-height:0}
+aside h4{font-family:Oswald;font-weight:500;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#7d8697;margin:2px 0 0}
+.mini{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border:1px solid rgba(154,166,186,.25);border-radius:4px;background:#000;flex:none}
+.mini iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;transform:scale(var(--esc-a,.275));pointer-events:none}
+#m-prox iframe{transform:scale(var(--esc-p,.15))}
+.prox{display:grid;grid-template-columns:var(--pw,50%) minmax(0,1fr);gap:10px;align-items:stretch;flex:none}
+.prox .mini{width:100%}
+/* coluna estreita: próximo clique em cima (até a largura da tela agora), texto embaixo */
+#lado.empilhado .prox{grid-template-columns:minmax(0,1fr)}
+#lado.empilhado .prox .mini{width:var(--pw)}
+#lado.empilhado .prox-txt{height:var(--ptxt)}
 .mini-toque{position:absolute;inset:0;z-index:2;cursor:crosshair}
 .mini.agora:hover{outline:2px solid var(--ouro-cl);outline-offset:2px}
 .mini-dica{position:absolute;left:8px;top:8px;z-index:3;pointer-events:none;font-family:Plex;font-size:12px;color:#000819;background:var(--ouro-cl);padding:2px 8px;border-radius:3px;opacity:0;transition:opacity .2s}
@@ -56,55 +105,78 @@ aside h4{font-family:Oswald;font-weight:500;font-size:16px;letter-spacing:.12em;
 .mini-alvo{position:absolute;z-index:3;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0}
 .mini-alvo.on{animation:toque .5s ease-out}
 @keyframes toque{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
-#rot{user-select:text;-webkit-user-select:text}
-.bloco p{cursor:pointer;border-radius:4px;transition:background .2s}
-.bloco p:hover{background:rgba(255,255,255,.04)}
-.bloco.pisca{animation:piscabloco .9s ease-out}
-@keyframes piscabloco{0%{background:rgba(226,198,127,.35)}100%{background:rgba(42,91,208,.12)}}
-.mini iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;transform:scale(.275);pointer-events:none}
-.prox-txt{font-size:20px;line-height:1.4;background:#ffe14a;color:#14110a;padding:10px 14px;border-radius:6px;margin-bottom:18px}
-.prox-txt small{display:block;font-family:Plex;font-size:13px;color:#5a5320}
-#alerta{display:none;background:#3a2a10;border:1.5px solid #F0A35E;border-radius:8px;padding:14px;margin-bottom:16px;font-size:17px;line-height:1.45}
-#alerta.on{display:block}
-#alerta button{margin-top:10px;margin-right:8px;background:var(--ouro);color:#000819;border:none;padding:8px 14px;border-radius:5px;font-family:Oswald;font-size:16px;text-transform:uppercase}
-#alerta button.sec{background:transparent;color:var(--ouro-cl);border:1px solid var(--ouro)}
+.prox-txt{overflow:hidden;font-size:var(--fprox,16px);line-height:1.35;background:rgba(233,207,67,.1);border:1px solid rgba(233,207,67,.45);color:#f1e4a0;padding:8px 14px;border-radius:6px;}
+.prox-txt small{display:block;font-family:Plex;font-size:.75em;color:#a99c62}
+
+/* rodapé: tela cheia e tamanho do texto | voltar e avançar | visão geral, tela preta, som */
+.rodape{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:6px 14px;border-top:1px solid var(--chrome-linha);flex:none}
+.rp-esq,.rp-dir,.rp-centro{display:flex;align-items:center;gap:10px}
+.rp-dir{justify-self:end}
+.rodape button{height:40px;background:transparent;border:1px solid rgba(154,166,186,.28);color:var(--ghost);font-family:Oswald;font-size:16px;letter-spacing:.04em;text-transform:uppercase;padding:0 14px;border-radius:7px;transition:background .2s,color .2s,border-color .2s}
+.rodape button:hover{background:#111c30;color:#fff;border-color:rgba(226,198,127,.5)}
+.rodape .ico{width:40px;padding:0;display:grid;place-items:center}
+.rodape .ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rodape .txt{font-family:Inter;font-weight:600;text-transform:none;font-size:15px;width:40px;padding:0}
+.rodape .principal{height:46px;padding:0 26px;font-size:19px;font-weight:600}
+.rodape .avancar{background:var(--ouro);border-color:var(--ouro);color:#000819}
+.rodape .avancar:hover{background:var(--ouro-cl);color:#000819}
+.rodape .voltar{color:#d4dae4}
+.rodape button.on{background:#5a1f1f;border-color:#e07a6a;color:#ffd2ca}
+#b-visao.on{background:rgba(185,151,78,.22);border-color:var(--ouro-cl);color:#fff}
+
 #sem{display:none;position:fixed;inset:0;background:rgba(0,4,14,.94);z-index:9;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.6;padding:40px}
 #sem.on{display:flex}
+/* modo foco: o que não é roteiro nem miniatura fica escuro (relógios, Voltar/Avançar e avisos não) */
+.cab-centro,.secoes,.rp-esq,.rp-dir,.ajuda-ap{transition:opacity .15s ease-out,filter .15s ease-out}
+body.foco .cab-centro,body.foco .secoes,body.foco .rp-esq,body.foco .rp-dir,body.foco .ajuda-ap{opacity:.2;filter:grayscale(1);transition:opacity .4s cubic-bezier(.25,1,.5,1),filter .4s cubic-bezier(.25,1,.5,1)}
+.cab,.rodape,.secoes,aside{transition:border-color .3s}
+body.foco .cab,body.foco .rodape,body.foco .secoes,body.foco aside{border-color:transparent}
+body.foco,body.foco *{cursor:none !important}
+#rot{scrollbar-color:rgba(154,166,186,.35) transparent}
+body.foco #rot{scrollbar-color:transparent transparent}
+body.foco #rot::-webkit-scrollbar-thumb{background:transparent}
+@media (prefers-reduced-motion:reduce){mark.proximo{animation:none}.bloco.pisca{animation:none}
+  .cab-centro,.secoes,.rp-esq,.rp-dir,.ajuda-ap,body.foco .cab-centro,body.foco .secoes,body.foco .rp-esq,body.foco .rp-dir,body.foco .ajuda-ap{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <div><div class="marca">Tela do apresentador</div><div class="con" id="con">conectando…</div></div>
-  <div class="onde" id="onde">–</div>
-  <div class="relogios"><span class="cr" id="cron" title="tempo desde Começar">00:00</span><button id="zera">zerar</button><span class="h" id="hora">--:--</span></div>
+<header class="cab">
+  <div></div>
+  <div class="cab-centro"><span class="marca">Tela do apresentador</span><span class="con" id="con">conectando…</span></div>
+  <div class="relogios"><span class="cr" id="cron" title="tempo desde o início">00:00</span><button id="zera">zerar</button><span class="h" id="hora">--:--</span></div>
 </header>
-<div class="controles">
-  <button data-a="prev">◀ Voltar</button>
-  <button data-a="next" class="grande">Avançar ▶</button>
-  <button data-a="visao" id="b-visao">Visão geral</button>
-  <button data-a="preto" id="b-preto">Tela preta</button>
-  <button data-a="mudo" id="b-mudo">Som ligado</button>
-  <span class="sp"></span>
-  <button id="b-tela">⛶ Tela cheia</button>
-  <span style="font-family:Plex;font-size:14px;color:var(--suave)">texto</span>
-  <button id="menos">A−</button><button id="mais">A+</button>
-</div>
-<div class="secoes" id="secoes"></div>
+<nav class="secoes" id="secoes" aria-label="Seções"></nav>
+<div class="faixa" id="faixa" role="status"></div>
 <main>
-  <div id="rot"></div>
-  <aside>
-    <div id="alerta"></div>
+  <div id="rot-area"><div id="alerta"></div><div id="rot"></div></div>
+  <div id="divisor" title="Arraste para ajustar as colunas · clique duplo volta ao automático"><button id="alca" tabindex="-1" aria-label="Arrastar para ajustar a largura das colunas"></button></div>
+  <aside id="lado">
     <h4>Na tela agora</h4>
     <div class="mini agora" id="m-agora"><iframe id="f-agora" src="index.html#miniatura"></iframe>
       <div class="mini-toque" id="toque" title="Clique aqui = clique na tela do projetor (botão direito = voltar)"></div>
       <div class="mini-dica">clique aqui = clique no projetor</div>
       <div class="mini-alvo" id="alvo"></div></div>
     <h4>Próximo clique</h4>
-    <div class="prox-txt" id="prox-txt">–</div>
-    <div class="mini"><iframe id="f-prox" src="index.html#miniatura"></iframe></div>
+    <div class="prox"><div class="mini" id="m-prox"><iframe id="f-prox" src="index.html#miniatura"></iframe></div><div class="prox-txt" id="prox-txt">–</div></div>
   </aside>
 </main>
-<div id="sem"><div><b style="color:#E2C67F">Esta janela não está ligada à apresentação.</b><br>Abra a apresentação (index.html) e use o botão <b>“Abrir tela do apresentador”</b>.<br>Esta janela precisa ser aberta por lá para controlar o projetor.</div></div>
+<footer class="rodape controles">
+  <div class="rp-esq">
+    <button id="b-tela" class="ico" title="Tela cheia (F11)" aria-label="Tela cheia"></button>
+    <button id="menos" class="txt" title="Texto menor" aria-label="Texto menor">A−</button>
+    <button id="mais" class="txt" title="Texto maior" aria-label="Texto maior">A+</button>
+  </div>
+  <div class="rp-centro">
+    <button data-a="prev" class="principal voltar">◀ Voltar</button>
+    <button data-a="next" class="principal avancar">Avançar ▶</button>
+  </div>
+  <div class="rp-dir">
+    <button data-a="visao" id="b-visao">Visão geral</button>
+    <button data-a="preto" id="b-preto" class="ico" aria-pressed="false"></button>
+    <button data-a="mudo" id="b-mudo" class="ico" aria-pressed="false"></button>
+  </div>
+</footer>
+<div id="sem"><div><b style="color:#E2C67F">Esta janela não está ligada à apresentação.</b><br>Abra a apresentação (index.html) e escolha <b>“Sim, duas telas”</b>.<br>O painel do apresentador aparece por lá, ligado ao projetor.</div></div>
 <script src="js/mapa.js"></script>
 <script src="js/midias.js"></script>
 <script src="js/conteudo.js"></script>

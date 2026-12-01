@@ -5,7 +5,7 @@
 <title>Norte e Nordeste no Mapa Ufológico Brasileiro — CBU 2026</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="assets/estilo.css">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- o manifest (que permite instalar) só é ligado pelo motor.js depois que tudo foi baixado -->
 <meta name="theme-color" content="#0A1321">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -18,10 +18,29 @@
   <div id="cintilas"></div>
   <div id="estrelas-veu"></div>
   <svg id="mapa" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="fundos"></div>
   <div id="cenas"></div>
   <div id="visao"></div>
   <div id="pilula"><span id="pilula-txt">Explorando</span><button id="pil-volta">→ Voltar ao roteiro</button><button id="pil-adota" class="sec">Seguir roteiro daqui</button></div>
   <div id="preto"></div>
+  <div id="espera" aria-live="polite">
+    <img src="assets/logo_cbu.png" alt="">
+    <div class="esp-evento">I Congresso Nacional de Ufologia</div>
+    <div class="esp-msg">Aguardando o início da apresentação<span class="esp-pts" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  </div>
+</div>
+
+<!-- GUIA DA JANELA DE PROJEÇÃO (só na janela aberta pelo "Sim, duas telas") -->
+<div id="guia-proj">
+  <div class="gp-caixa">
+    <div class="gp-tit">Janela de projeção</div>
+    <ol class="gp-passos">
+      <li><b>Arraste esta janela para a segunda tela</b> (o projetor).<span>Segure pela barra de título, no alto, e solte na outra tela.</span></li>
+      <li><b>Clique no botão abaixo</b> para ocupar a tela inteira.</li>
+    </ol>
+    <button class="btn grande" id="gp-cheia">⛶ Tela cheia aqui</button>
+    <p class="gp-nota">Depois disso o público vê só “Aguardando o início da apresentação”, até você iniciar pelo painel.</p>
+  </div>
 </div>
 
 <div id="barra">
@@ -38,53 +57,82 @@
 
 <!-- TELA DE PREPARAÇÃO (só aparece ao abrir o arquivo) -->
 <div id="prep" class="tela-info">
-  <div class="caixa-info">
-    <h1><img src="assets/logo_cbu.png" alt="">Preparação da apresentação</h1>
-    <p class="nota">Esta tela some quando você clicar em <b>Começar</b>. O público não vê nada disso se você fizer a preparação antes de projetar.</p>
-    <div class="cols">
-      <div class="modo">
-        <h2>A · Duas telas (recomendado)</h2>
-        <ol>
-          <li>No Windows aperte <kbd>Win</kbd> + <kbd>P</kbd> e escolha <b>Estender</b>.</li>
-          <li>Clique em <b>Abrir tela do apresentador</b>. Abre uma janela com o <b>roteiro com as marcas amarelas</b> — deixe essa janela no notebook, à sua frente.</li>
-          <li>Arraste <b>esta janela</b> para o projetor e aperte <kbd>F11</kbd> ou o botão <b>Tela cheia</b>.</li>
-          <li>Clique em <b>Começar</b>.</li>
-        </ol>
-        <p class="nota">Na janela do roteiro, clicar em qualquer marca amarela leva o projetor direto para aquele momento.</p>
-      </div>
-      <div class="modo">
-        <h2>B · Uma tela (Duplicar)</h2>
-        <ol>
-          <li>Se não for possível estender, use <kbd>Win</kbd> + <kbd>P</kbd> → <b>Duplicar</b>.</li>
-          <li><b>Não abra</b> a tela do apresentador (o público veria o roteiro).</li>
-          <li>Aperte <kbd>F11</kbd> (ou <b>Tela cheia</b>) e clique em <b>Começar</b>.</li>
-          <li>Use o <b>roteiro impresso</b> como guia.</li>
-        </ol>
-        <p class="nota">Tudo funciona igual: clicker, setas, mouse, mapa clicável e visão geral.</p>
-      </div>
-    </div>
-    <div class="modo pwa" id="pwa">
-      <h2>Aplicativo e uso sem internet</h2>
-      <div class="pwa-linha">
-        <div class="pwa-txt">
-          <div class="pwa-versao"><b id="pwa-num">—</b><span id="pwa-pub"></span></div>
-          <div id="pwa-estado">verificando…</div><div class="pwa-barra"><i id="pwa-prog"></i></div>
-          <div class="pwa-datas"><span>Baixado neste aparelho: <b id="pwa-baixado">—</b></span><span>Instalado como aplicativo: <b id="pwa-instalado">—</b></span></div>
-          <div class="nota" id="pwa-det"></div></div>
-        <div class="pwa-bts"><button class="btn" id="pwa-baixar" disabled>⬇ Baixar tudo para uso offline</button>
-          <div class="pwa-par"><button class="btn" id="pwa-instalar" disabled>📲 Instalar como aplicativo</button>
-          <button class="btn" id="pwa-atualizar" disabled title="Apaga a cópia salva neste aparelho e baixa tudo de novo">⟳ Forçar atualização</button></div></div>
-      </div>
-    </div>
-    <div class="botoes">
-      <button class="btn" id="prep-ap">Abrir tela do apresentador</button>
-      <span class="estado-ap" id="prep-ap-est">tela do apresentador: fechada</span>
-      <button class="btn" id="prep-tela">Tela cheia</button>
-      <span style="flex:1"></span>
-      <button class="btn" id="prep-ajuda">Ver teclas</button>
-      <button class="btn grande" id="prep-comecar">Começar ▶</button>
-    </div>
+  <div id="pwa-modal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pm-tit"><div class="pm-caixa"><h3 id="pm-tit"></h3><div id="pm-txt" class="pm-txt"></div><div id="pm-bts" class="pm-bts"></div></div></div>
+  <div id="pp-app-dlg" class="pp-dlg" role="dialog" aria-modal="true" aria-label="Aplicativo e uso sem internet">
+      <section class="pp-app" id="pwa" aria-label="Aplicativo e uso sem internet">
+        <button class="pp-fecha" id="pp-app-fecha" aria-label="Fechar">✕</button>
+        <h2>Aplicativo e uso sem internet</h2>
+        <div class="pwa-versao"><b id="pwa-num">—</b><span id="pwa-pub"></span></div>
+        <div id="pwa-estado" role="status">verificando…</div>
+        <div class="pwa-barra" aria-hidden="true"><i id="pwa-prog"></i></div>
+        <dl class="pwa-datas"><div><dt>Arquivos offline</dt><dd id="pwa-baixado">—</dd></div><div><dt>Instalado</dt><dd id="pwa-instalado">—</dd></div></dl>
+        <div class="nota" id="pwa-det"></div>
+        <button class="btn primario" id="pwa-instalar" disabled>📲 Instalar como aplicativo</button>
+        <div class="pwa-par">
+          <button class="btn-texto" id="pwa-atualizar" disabled title="Apaga a cópia salva neste aparelho e baixa tudo de novo">⟳ Forçar atualização</button>
+          <button class="btn-texto perigo" id="pwa-remover" disabled title="Apaga tudo o que foi baixado e mostra como tirar o ícone do aplicativo">Remover app e arquivos</button>
+        </div>
+      </section>
   </div>
+  <div class="prep-topo"><button class="btn quieto" id="prep-ajuda">Ver teclas</button><button class="btn quieto" id="prep-tela">⛶ Tela cheia</button></div>
+  <div class="caixa-info prep">
+    <header class="pp-cab">
+      <img src="assets/logo_cbu.png" alt="CBU">
+      <div>
+        <h1>Preparação</h1>
+        <p>Norte e Nordeste no Mapa Ufológico Brasileiro · Alexandre Lauzid · CBU, 5 dez. 2026</p>
+      </div>
+    </header>
+
+    <!-- etapa 1: a pergunta -->
+    <section class="pp-etapa on" id="et-pergunta" aria-labelledby="pp-q">
+      <h2 id="pp-q" class="pp-q">Vai usar uma segunda tela (projetor)?</h2>
+      <p class="pp-telas" id="pp-telas-tx"></p>
+      <div class="pp-opcoes">
+        <button class="pp-op" id="op-duas">
+          <span class="pp-op-tag">recomendado</span>
+          <b>Sim, duas telas</b>
+          <span>O projetor mostra a apresentação. Este notebook vira o painel com o roteiro e as marcas amarelas.</span>
+        </button>
+        <button class="pp-op" id="op-uma">
+          <b>Não, uma tela só</b>
+          <span>A apresentação ocupa esta tela (ou o projetor em modo Duplicar). Use o roteiro impresso.</span>
+        </button>
+      </div>
+      <button class="btn-texto pp-link-app" id="pp-abre-app">Aplicativo e uso sem internet · <span id="pp-app-resumo">v—</span></button>
+    </section>
+
+    <!-- etapa 2: duas telas -->
+    <section class="pp-etapa" id="et-duas" aria-labelledby="pp-q2">
+      <h2 id="pp-q2" class="pp-q">Preparar as duas telas</h2>
+      <p class="pp-telas">A janela de projeção abriu. Siga os passos; cada um se marca sozinho.</p>
+      <ol class="pp-lista">
+        <li class="pp-passo" id="dj-aberta"><span class="pp-n" aria-hidden="true"><i>1</i></span>
+          <div class="pp-tx"><b>Janela de projeção aberta</b><span id="dj-aberta-tx">Ela mostra as instruções para o projetor.</span></div>
+          <span class="pp-acao"><span class="pp-chip" id="dj-aberta-chip">abrindo…</span><button class="btn" id="dj-reabrir" hidden>Abrir de novo</button></span></li>
+        <li class="pp-passo" id="dj-outra"><span class="pp-n" aria-hidden="true"><i>2</i></span>
+          <div class="pp-tx"><b>Arraste a projeção para a segunda tela</b><span>Pela barra de título, até o projetor.</span></div>
+          <span class="pp-chip" id="dj-outra-chip">nesta tela</span></li>
+        <li class="pp-passo" id="dj-cheia"><span class="pp-n" aria-hidden="true"><i>3</i></span>
+          <div class="pp-tx"><b>Na projeção, clique em “Tela cheia aqui”</b><span>O público passa a ver só “Aguardando o início”.</span></div>
+          <span class="pp-chip" id="dj-cheia-chip">janela comum</span></li>
+        <li class="pp-passo" id="dj-esta"><span class="pp-n" aria-hidden="true"><i>4</i></span>
+          <div class="pp-tx"><b>Esta janela em tela cheia</b><span>É onde vai aparecer o painel do apresentador.</span></div>
+          <span class="pp-acao"><span class="pp-chip" id="dj-esta-chip">janela comum</span><button class="btn" id="dj-esta-bt">⛶ Tela cheia</button></span></li>
+      </ol>
+      <div class="pp-nav">
+        <button class="btn-texto" id="dj-voltar">‹ Voltar</button>
+        <p id="dj-aviso"></p>
+        <button class="btn grande" id="dj-avancar">Abrir o painel do apresentador ▶</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- TELA DE DESCANSO (ao abrir o site): logo no centro; clique ou tecla abre a preparação -->
+<div id="descanso" role="button" tabindex="0" aria-label="Abrir a preparação da apresentação">
+  <img src="assets/logo_cbu.png" alt="CBU — Comissão Brasileira de Ufólogos">
+  <div class="ds-dica">clique em qualquer lugar ou aperte uma tecla</div>
 </div>
 
 <!-- AJUDA -->

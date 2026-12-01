@@ -28,7 +28,7 @@ V10_transparencia
     Amanhecer sobre rio ou sertão: a luz entrando, abrindo a paisagem.
 
 == FOTOS / IMAGENS REAIS ==
-F_prato_docs (várias)
+F_prato_docs (várias)   [JÁ INCLUÍDO — foto/documento do dossiê, a revisar]
     Documentos e fotos reais da Operação Prato (várias: _01, _02...). A _01 é usada como "documento em destaque".
     crédito: Arquivo: Operação Prato
 F_campo_colares (várias)
@@ -40,11 +40,11 @@ F_campo_catimbau (várias)
 F_campo_chapada (várias)
     Fotos da equipe Braufonet em Igatu, Chapada Diamantina (2025).
     crédito: Foto: Braufonet
-F_alexandre
+F_alexandre   [JÁ INCLUÍDO]
     Foto do Alexandre Lauzid (retrato, de preferência fundo neutro).
 F_logo_braufonet   [JÁ INCLUÍDO]
     Logo da Braufonet (PNG com fundo transparente).
-F_contato_qr
+F_contato_qr   [JÁ INCLUÍDO]
     QR code ou imagem de contato (Instagram/site).
 
 == CASOS (vídeo real com som, ou foto) ==
@@ -57,11 +57,11 @@ C02_newton_visita   [JÁ INCLUÍDO]
 C02_newton_colares   [JÁ INCLUÍDO]
     Newton Cardoso, Colares 2024 — vídeo com as marcas no pescoço.
     crédito: Braufonet
-C03_barras
+C03_barras   [JÁ INCLUÍDO — foto/documento do dossiê, a revisar]
     Luzes de Barras (PI) 2025.
-C04_quixada
+C04_quixada   [JÁ INCLUÍDO — foto/documento do dossiê, a revisar]
     Caso Luís Barroso, Quixadá 1976.
-C05_guarabira
+C05_guarabira   [JÁ INCLUÍDO — foto/documento do dossiê, a revisar]
     Onda de Guarabira 1995–1997.
 C06_garanhuns
     Caso Antônio Pau Ferro, Garanhuns 1965.
@@ -70,9 +70,6 @@ C07_catimbau_2024   [JÁ INCLUÍDO]
     crédito: Braufonet
 C08_arcoverde_01   [JÁ INCLUÍDO]
     Filmagem de UAP — Marlon Tenório, Arcoverde 2026 (vídeo 1).
-    crédito: Vídeo: Marlon Tenório
-C08_arcoverde_02   [JÁ INCLUÍDO]
-    Filmagem de UAP — Marlon Tenório, Arcoverde 2026 (vídeo 2).
     crédito: Vídeo: Marlon Tenório
 C09_catimbau_2026
     Pesquisa de campo no Vale do Catimbau, out. 2026.
@@ -85,7 +82,7 @@ C10_olinda_02   [JÁ INCLUÍDO]
     crédito: Vídeo: Water Veríssimo* · *membro da Braufonet
 C11_maceio
     UAPs em Maceió, 1957 — sem imagem/vídeo; usa a matéria da Gazeta (C11_maceio_materia.webp).
-C12_feira
+C12_feira   [JÁ INCLUÍDO — foto/documento do dossiê, a revisar]
     Queda de objeto — Beto Lima, Feira de Santana 1995.
 C13_igatu   [JÁ INCLUÍDO]
     Investigação em Igatu, Chapada Diamantina 2025 — Braufonet.

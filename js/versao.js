@@ -1,1 +1,1 @@
-window.VERSAO = { numero: 'v1.4', data: '2026-11-30T22:00' };
+window.VERSAO = { numero: 'v1.25', data: '2026-12-01T03:12' };
