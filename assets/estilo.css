@@ -57,7 +57,18 @@ button{font:inherit;cursor:pointer}
 .pino .p-ret{opacity:0;transition:opacity .6s}
 .pino.ativo .p-ret{opacity:1}
 .pino .p-ret circle,.pino .p-ret path{fill:none;stroke:var(--ouro-cl);stroke-width:1.4}
-.pino .p-rot{pointer-events:none;font-family:Oswald;font-size:15px;fill:#fff;letter-spacing:.05em;opacity:0;transition:opacity .4s;paint-order:stroke;stroke:#000819;stroke-width:4px}
+.pino .p-rot{pointer-events:none;font-family:Oswald;font-weight:500;font-size:32px;fill:#fff;letter-spacing:.04em;opacity:0;transition:opacity .4s;paint-order:stroke;stroke:#000819;stroke-width:7px;stroke-linejoin:round}
+/* capital do estado (azul-claro, para não confundir com os pontos dos casos) */
+#capital{--cap:#7FD0FF;pointer-events:none;opacity:0;transition:opacity .5s}
+#capital.on{opacity:1;transition:opacity .8s .9s}
+#capital .cap-lig{stroke:var(--cap);opacity:.75}
+#capital .cap-d{fill:#0b1a2e;stroke:var(--cap);stroke-width:2.5}
+#capital .cap-c{fill:var(--cap)}
+#capital text{font-family:Oswald;fill:var(--cap);paint-order:stroke;stroke:#000819;stroke-linejoin:round}
+#capital .cap-n{font-size:28px;font-weight:500;letter-spacing:.03em;stroke-width:7px}
+#capital .cap-k{font-size:22px;fill:#fff;stroke-width:6px;letter-spacing:.02em}
+#capital.junto .cap-lig,#capital.junto .cap-mk,#capital.sem-ref .cap-lig{display:none}
+#capital.junto .cap-n{font-size:24px}
 .pino.ativo:not(.solto) .p-rot{opacity:1}
 @keyframes pulsa{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
 
@@ -374,9 +385,9 @@ body.explorando #pilula{opacity:1;transform:translate(-50%,0);pointer-events:aut
 #barra span{color:var(--suave);font-family:Plex;align-self:center;padding:0 8px}
 
 /* telas de preparação e ajuda */
-.tela-info{position:fixed;inset:0;z-index:200;background:rgba(0,4,14,.92);display:flex;align-items:center;justify-content:center;overflow:auto;padding:30px}
+.tela-info{position:fixed;inset:0;z-index:200;background:rgba(0,4,14,.92);display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none}
 .tela-info.oculta{display:none}
-.caixa-info{max-width:1080px;width:100%;background:linear-gradient(180deg,#111d32,#0a1321);border:1.5px solid var(--ouro);border-radius:12px;padding:38px 44px;font-size:17px;line-height:1.55;color:#dfe4ec}
+.caixa-info{flex:none;width:clamp(900px,calc(100vw - 40px),1400px);background:linear-gradient(180deg,#111d32,#0a1321);border:1.5px solid var(--ouro);border-radius:12px;padding:38px 44px;font-size:17px;line-height:1.55;color:#dfe4ec}
 .caixa-info h1{font-family:Oswald;font-weight:600;font-size:34px;text-transform:uppercase;letter-spacing:.06em;color:var(--ouro-cl);display:flex;align-items:center;gap:14px}
 .caixa-info h1 img{width:56px}
 .caixa-info h2{font-family:Oswald;font-weight:500;font-size:22px;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);margin:24px 0 8px}
@@ -494,7 +505,10 @@ body.com-zoom #mapa-inteiro{display:block}
 #barra #barra-ocultar:hover{background:#24365c;color:#fff}
 
 /* preparação: aplicativo e uso offline */
-.caixa-info .modo.pwa{margin-top:22px}
+.caixa-info .modo.pwa{margin-top:18px}
+.caixa-info .modo h2{margin-top:0}
+.caixa-info .nota{margin-top:4px}
+.caixa-info .botoes{margin-top:18px}
 .pwa-linha{display:flex;gap:22px;align-items:center}
 .pwa-txt{flex:1;min-width:0}
 #pwa-estado{font-size:16px;color:#fff}
@@ -513,3 +527,23 @@ body.com-zoom #mapa-inteiro{display:block}
 .pwa-datas{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:Plex;font-size:13px;color:var(--suave);margin-top:6px}
 .pwa-datas b{color:#dfe4ec;font-weight:500}
 .pwa-par{display:flex;gap:10px}
+
+/* zoom no foco (vídeo inteiro recomeça ampliado) */
+.midia video{transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
+/* controles dos vídeos dos casos (aparecem ao mover o mouse sobre o vídeo, ou com o vídeo pausado) */
+.painel-midia.on > .item-painel.vis{pointer-events:auto;cursor:pointer}
+.vctl{position:absolute;inset:0;z-index:6;pointer-events:none}
+.vctl button{position:absolute;pointer-events:auto;font-family:Oswald;color:#fff;background:rgba(0,8,22,.72);border:1.5px solid rgba(226,198,127,.8);
+  border-radius:40px;cursor:pointer;opacity:0;transition:opacity .35s,background .2s;display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.vctl button:hover{background:rgba(36,54,92,.95)}
+.vctl .vc-menos,.vctl .vc-mais{top:50%;transform:translateY(-50%);font-size:34px;padding:10px 20px}
+.vctl .vc-menos{left:22px}.vctl .vc-mais{right:22px}
+.vctl button b{font-size:20px;font-weight:500}
+.vctl .vc-ini{right:18px;top:16px;font-size:18px;padding:8px 18px;text-transform:uppercase}
+.item-painel.ctl-on .vctl button,.item-painel.pausado .vctl button{opacity:1}
+.vc-flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Oswald;font-size:64px;color:#fff;background:rgba(0,8,22,.6);
+  border-radius:60px;padding:14px 34px;opacity:0;pointer-events:none}
+.vc-flash.on{animation:vcflash 1s ease-out}
+@keyframes vcflash{0%{opacity:1;transform:translate(-50%,-50%) scale(.9)}70%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+.item-painel.pausado::after{content:'❚❚ pausado';position:absolute;left:22px;top:20px;z-index:6;font-family:Plex;font-size:18px;color:#fff;background:rgba(0,8,22,.7);padding:6px 12px;border-radius:4px;pointer-events:none}
+.item-painel.em-analise .vctl,.item-painel.em-analise.pausado::after{display:none}

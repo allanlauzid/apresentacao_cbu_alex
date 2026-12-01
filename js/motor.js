@@ -19,6 +19,21 @@ let inicioTs = 0, apWin = null;
 let escalaAtual = 1;
 function escala() { const s = Math.min(innerWidth / W, innerHeight / H); escalaAtual = s; palco.style.transform = `scale(${s}) translate(-50%,-50%)`; if (window.__ajustaPilula) window.__ajustaPilula(); }
 addEventListener('resize', escala); escala();
+/* telas de preparação e teclas: sempre inteiras na janela, sem rolagem (encolhem se não couberem) */
+function encaixaInfo() {
+  document.querySelectorAll('.tela-info .caixa-info').forEach(c => {
+    if (c.closest('.oculta')) return;
+    const z = c.style.zoom; c.style.zoom = '';
+    const w = c.offsetWidth, h = c.offsetHeight; if (!w) { c.style.zoom = z; return; }
+    const k = Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h);
+    c.style.zoom = k < 1 ? k.toFixed(4) : '';
+  });
+}
+addEventListener('resize', encaixaInfo);
+if (window.ResizeObserver) { const ro = new ResizeObserver(encaixaInfo); document.querySelectorAll('.tela-info .caixa-info').forEach(c => ro.observe(c)); }
+document.querySelectorAll('.tela-info').forEach(t => new MutationObserver(encaixaInfo).observe(t, { attributes: true, attributeFilter: ['class'] }));
+document.querySelectorAll('.tela-info').forEach(t => t.addEventListener('wheel', e => e.preventDefault(), { passive: false }));
+encaixaInfo();
 
 /* ---------------- estrelas cintilantes ---------------- */
 (function () {
@@ -53,6 +68,7 @@ function setVB(v) {
   mapaSvg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
   const inv = 1 / kAtual;
   for (const cid in pinos) { const c = M.cidades[cid]; pinos[cid].setAttribute('transform', `translate(${c[0]} ${c[1]}) scale(${inv})`); }
+  posCapital();
   mapaSvg.querySelectorAll('.rotulo').forEach(t => t.setAttribute('font-size', 40 * inv));
 }
 function animaVB(alvo, instant) {
@@ -81,9 +97,12 @@ function animaVB(alvo, instant) {
   A.CASOS.forEach(k => { if (!nomes[k.cid]) nomes[k.cid] = k.cidade; });
   Object.keys(M.cidades).forEach(cid => {
     const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'pino'); g.dataset.cid = cid;
-    g.innerHTML = `<line class="p-lig" x1="0" y1="0" x2="0" y2="0"/><circle class="p-anc" r="3.5"/><g class="p-off"><circle class="p-hit" r="26"/><circle class="p-a" r="12"/><g class="p-ret"><circle r="22"/><path d="M0-32V-24M0 24V32M-32 0H-24M24 0H32"/></g><circle class="p-n" r="7"/><text class="p-rot" x="30" y="6">${nomes[cid] || cid}</text></g>`;
+    g.innerHTML = `<line class="p-lig" x1="0" y1="0" x2="0" y2="0"/><circle class="p-anc" r="3.5"/><g class="p-off"><circle class="p-hit" r="26"/><circle class="p-a" r="12"/><g class="p-ret"><circle r="22"/><path d="M0-32V-24M0 24V32M-32 0H-24M24 0H32"/></g><circle class="p-n" r="7"/><text class="p-rot" x="34" y="11">${nomes[cid] || cid}</text></g>`;
     gP.appendChild(g); pinos[cid] = g;
   });
+  const gC = document.createElementNS(SVGNS, 'g'); gC.id = 'capital'; mapaSvg.insertBefore(gC, gP);
+  gC.innerHTML = `<line class="cap-lig"/><g class="cap-mk"><path class="cap-d" d="M0-11L11 0L0 11L-11 0Z"/><circle class="cap-c" r="3"/></g>` +
+    `<g class="cap-tx"><text class="cap-n"></text><text class="cap-k"></text></g>`;
   setVB(vbPara(bboxDe('brasil'), [160, 60, 1600, 960]));
 })();
 
@@ -96,6 +115,8 @@ function aplicaMapa(ms, instant) {
   mapaSvg.classList.toggle('zoomavel', temPinos(ms) && !MINI);
   document.body.classList.toggle('com-zoom', !!(ms && zoomUF));
   for (const uf in pathUF) pathUF[uf].classList.toggle('foco', !!ms && uf === zoomUF);
+  for (const cid in pinos) { const t = pinos[cid].querySelector('.p-rot'); t.setAttribute('x', 34); t.setAttribute('y', 11); t.setAttribute('text-anchor', 'start'); }
+  mostraCapital(ms);
   if (!ms) { mapaSvg.classList.remove('vis'); return; }
   const entrando = !mapaSvg.classList.contains('vis');
   mapaSvg.classList.add('vis');
@@ -119,6 +140,86 @@ function aplicaMapa(ms, instant) {
     requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on')));
   });
   animaVB(alvoCamera(ms), instant || entrando || MINI);
+}
+
+/* ---------- capital do estado em destaque + distância em linha reta até o ponto do caso ---------- */
+var capAtual = null, capChave = '';
+function kmEntre(a, b) {
+  const R = 6371, r = Math.PI / 180, dp = (b[1] - a[1]) * r, dl = (b[0] - a[0]) * r;
+  const h = Math.sin(dp / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dl / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function mostraCapital(ms) {
+  const gC = $('#capital'); if (!gC) return;
+  const ufCaso = ms && ms.ativo ? (A.CASOS.find(k => k.cid === ms.ativo) || {}).uf : null;
+  const uf = (ms && zoomUF) || ufCaso, C = uf && M.capitais && M.capitais[uf];
+  if (!C) { capAtual = null; capChave = ''; gC.classList.remove('on'); return; }
+  const ref = ms.ativo && ufCaso === uf ? ms.ativo : null;
+  const km = ref ? kmEntre(M.cidadesLL[ref], C.ll) : null;
+  const nomeRef = ref ? (A.CASOS.find(k => k.cid === ref) || {}).cidade : '';
+  capAtual = { uf, C, ref, km, junto: km !== null && km < 20 };
+  const n = gC.querySelector('.cap-n'), k = gC.querySelector('.cap-k');
+  if (capAtual.junto) {          /* capital no mesmo lugar do caso (Maceió) ou colada nele (Recife/Olinda) */
+    n.textContent = km < 3 ? `capital de ${A.UFNOME[uf] || uf}` : `${C.n} (capital) · ≈ ${Math.round(km)} km`;
+    k.textContent = '';
+  } else {
+    n.textContent = `${C.n} · capital`;
+    k.textContent = km !== null ? `≈ ${Math.round(km)} km de ${nomeRef.split(' · ')[0]}` : '';
+  }
+  gC.classList.toggle('junto', capAtual.junto);
+  posCapital();
+  const chave = uf + '|' + ref;
+  if (chave !== capChave) { capChave = chave; gC.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => gC.classList.add('on'))); }
+}
+function posCapital() {
+  const gC = document.getElementById('capital'); if (!gC || !capAtual || !vb) return;
+  const inv = 1 / kAtual, { C, ref, junto } = capAtual, R = ref ? M.cidades[ref] : null;
+  const mk = gC.querySelector('.cap-mk'), tx = gC.querySelector('.cap-tx'), li = gC.querySelector('.cap-lig');
+  const n = gC.querySelector('.cap-n'), k = gC.querySelector('.cap-k');
+  if (junto) {                  /* linha extra logo abaixo do nome da cidade do caso */
+    tx.setAttribute('transform', `translate(${R[0]} ${R[1]}) scale(${inv})`);
+    n.setAttribute('x', 34); n.setAttribute('y', 46); n.setAttribute('text-anchor', 'start'); return;
+  }
+  const p = C.p; mk.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${inv})`);
+  tx.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${inv})`);
+  if (R) {
+    li.setAttribute('x1', R[0]); li.setAttribute('y1', R[1]); li.setAttribute('x2', p[0]); li.setAttribute('y2', p[1]);
+    li.setAttribute('stroke-width', 1.8 * inv); li.setAttribute('stroke-dasharray', `${7 * inv} ${7 * inv}`);
+  }
+  gC.classList.toggle('sem-ref', !R);
+  /* posição do texto: tenta vários lados e fica com o primeiro que não cobre o pino/nome do caso
+     e não sai da área do mapa (para não invadir o título do caso ao lado) */
+  const tela = q => [(q[0] - vb.x) * kAtual, (q[1] - vb.y) * kAtual];
+  const [cx, cy] = tela(p), w = Math.max(n.getComputedTextLength() || 0, k.getComputedTextLength() || 0);
+  const area = (msAtual && msAtual.rect) || [0, 0, W, H], ax0 = area[0] - 40, ax1 = area[0] + area[2] + 40;
+  const ocupados = [];
+  if (R) {
+    const [rx, ry] = tela(R), rot = pinos[ref] && pinos[ref].querySelector('.p-rot');
+    const lr = rot ? rot.getComputedTextLength() : 0, mk = [cx - 16, cy - 16, cx + 16, cy + 16];
+    /* se o nome do caso cobrir o losango da capital, o nome do caso passa para a esquerda (ou para baixo) */
+    const op = [[34, 11, 'start', [rx + 30, ry - 24, rx + 40 + lr, ry + 20]], [-34, 11, 'end', [rx - 40 - lr, ry - 24, rx - 30, ry + 20]],
+      [0, 62, 'middle', [rx - lr / 2 - 6, ry + 30, rx + lr / 2 + 6, ry + 72]]];
+    const cr = (a, o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1];
+    const esc = op.find(o => !cr(o[3], mk)) || op[0];
+    if (rot) { rot.setAttribute('x', esc[0]); rot.setAttribute('y', esc[1]); rot.setAttribute('text-anchor', esc[2]); }
+    ocupados.push([rx - 34, ry - 34, rx + 34, ry + 34], esc[3]);
+  }
+  let dx = 1, dy = 0; if (R) { dx = p[0] - R[0]; dy = p[1] - R[1]; }
+  const lado = dx >= 0 ? 1 : -1, vert = dy >= 0 ? 1 : -1;
+  const L = (x, anc, y1) => ({ x, anc, y1, y2: y1 + 28 });
+  const abaixo = 44, acima = -52;
+  const cands = [
+    Math.abs(dx) >= Math.abs(dy) ? L(22 * lado, lado > 0 ? 'start' : 'end', 4) : L(0, 'middle', vert > 0 ? abaixo : acima),
+    L(0, 'middle', vert > 0 ? abaixo : acima), L(0, 'middle', vert > 0 ? acima : abaixo),
+    L(16, 'end', abaixo), L(-16, 'start', abaixo), L(16, 'end', acima), L(-16, 'start', acima),
+    L(22, 'start', 4), L(-22, 'end', 4)
+  ];
+  const caixa = c => { const x0 = cx + c.x - (c.anc === 'middle' ? w / 2 : c.anc === 'end' ? w : 0); return [x0, cy + c.y1 - 26, x0 + w, cy + c.y2 + 8]; };
+  const cruza = (a, o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1];
+  const marca = [cx - 14, cy - 14, cx + 14, cy + 14];
+  const ok = (c, lim) => { const bx = caixa(c); return !ocupados.some(o => cruza(bx, o)) && !cruza(bx, marca) && bx[0] >= lim[0] && bx[2] <= lim[1] && bx[1] >= 10 && bx[3] <= H - 10; };
+  const esc = cands.find(c => ok(c, [ax0, ax1])) || cands.find(c => ok(c, [10, W - 10])) || cands[0];
+  [[n, esc.y1], [k, esc.y2]].forEach(([t, y]) => { t.setAttribute('x', esc.x); t.setAttribute('y', y); t.setAttribute('text-anchor', esc.anc); });
 }
 
 /* ---------- zoom num estado (não muda o ponto da apresentação) ---------- */
@@ -286,6 +387,7 @@ function analise(el, etapa, cfg) {
   const ant = el._etapa || 'ficha'; el._etapa = etapa;
   const veioDeAntes = ETAPAS_AN.indexOf(ant) < ETAPAS_AN.indexOf(etapa);
   el._modo = ['pausa', 'zoom', 'setas', 'conclui'].includes(etapa) ? etapa : null;
+  el.classList.toggle('em-analise', ['pausa', 'zoom', 'setas'].includes(etapa));
   // geometria do quadro dentro da tela cheia (vídeo inteiro na altura, centralizado)
   const [vw, vh] = cfg.dim, esc = H / vh, ox = (W - vw * esc) / 2;
   const ms = cfg.marcas.map(m => [ox + m[0] * esc, m[1] * esc]);
@@ -330,6 +432,53 @@ function analise(el, etapa, cfg) {
   }
 }
 window.__analise = analise;
+
+/* ZOOM NO FOCO (Arcoverde, vídeo 2): o vídeo recomeça ampliado no ponto de interesse */
+function foco(el, on, cfg) {
+  const aplica = () => {
+    const v = el._video; if (!v) return;
+    const ant = !!el._focoOn; el._focoOn = on;
+    el.classList.toggle('com-foco', on);
+    if (!on) { v.style.transform = ''; return; }
+    const ar = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 9 / 16;
+    const dh = Math.min(H, W / ar), dw = dh * ar, ox = (W - dw) / 2 + cfg.x * dw, oy = (H - dh) / 2 + cfg.y * dh, k = cfg.k || 3;
+    v.style.transformOrigin = `${ox}px ${oy}px`;
+    v.style.transform = `translate(${W / 2 - ox}px,${H / 2 - oy}px) scale(${k})`;
+    if (!ant) { try { v.currentTime = 0; } catch (e) {} el._pausado = false; v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {}); }
+  };
+  if (el._video) { if (el._video.videoWidth || !on) aplica(); else el._video.addEventListener('loadedmetadata', aplica, { once: true }); }
+  else el._aoCarregar = aplica;
+}
+window.__foco = foco;
+
+/* CONTROLES DOS VÍDEOS: clicar no vídeo pausa/continua; botões de voltar/avançar 5 s e de recomeçar */
+const VCTL = `<div class="vctl"><button class="vc-menos" data-vc="-5" title="Voltar 5 segundos">⟲<b>5 s</b></button>
+  <button class="vc-mais" data-vc="5" title="Avançar 5 segundos"><b>5 s</b>⟳</button>
+  <button class="vc-ini" data-vc="ini" title="Recomeçar o vídeo do início">⏮ do início</button><div class="vc-flash"></div></div>`;
+function emAnalise(el) { return ['pausa', 'zoom', 'setas'].includes(el._modo); }
+function flashVideo(el, txt) {
+  const f = el.querySelector('.vc-flash'); if (!f) return;
+  f.textContent = txt; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+function alternaPausa(el) {
+  const v = el._video; if (!v) return;
+  if (v.paused) { el._pausado = false; v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {}); flashVideo(el, '▶'); }
+  else { el._pausado = true; v.pause(); flashVideo(el, '❚❚'); }
+  el.classList.toggle('pausado', !!el._pausado);
+}
+function acaoVideo(el, a) {
+  const v = el._video; if (!v) return;
+  if (a === 'ini') { try { v.currentTime = 0; } catch (e) {} el._pausado = false; v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {}); flashVideo(el, '⏮'); }
+  else { const d = +a, dur = v.duration || 0; v.currentTime = Math.max(0, Math.min(dur ? dur - 0.1 : 1e9, v.currentTime + d)); flashVideo(el, d > 0 ? '+5 s' : '−5 s'); }
+  el.classList.toggle('pausado', !!el._pausado);
+}
+function poeControles(el) {
+  if (el.querySelector('.vctl')) return;
+  el.insertAdjacentHTML('beforeend', VCTL);
+  el.querySelectorAll('.vctl button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (!emAnalise(el)) acaoVideo(el, b.dataset.vc); mostraCtl(el); }));
+  el.addEventListener('mousemove', () => mostraCtl(el));
+}
+function mostraCtl(el) { el.classList.add('ctl-on'); clearTimeout(el._tCtl); el._tCtl = setTimeout(() => el.classList.remove('ctl-on'), 2500); }
 
 /* item do painel que ficou ativo: o painel assume o formato da mídia (ou volta ao padrão) */
 function painelBase(pm) {
@@ -385,11 +534,13 @@ function hidrata(el) {
         d.appendChild(box); return { el: box, v };
       });
       el._idx = -1; midiaIdx(el, el._idxPedido || 0);
+      if (painel && el._itens.some(x => x.v)) poeControles(el);
     } else if (r.tipo === 'video') {
       const v = document.createElement('video');
       v.src = r.url; v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'metadata';
       v.addEventListener('loadedmetadata', () => ajustaPainel(el));
       el.appendChild(v); el._video = v;
+      if (painel) poeControles(el);
     } else if (r.tipo === 'fotos') {
       const urls = el.dataset.um ? r.urls.slice(0, 1) : r.urls;
       const d = document.createElement('div'); d.className = 'multi';
@@ -399,6 +550,7 @@ function hidrata(el) {
     } else { const im = document.createElement('img'); im.onload = () => ajustaPainel(el); im.src = r.url; im.alt = ''; el.appendChild(im); }
     if (info.ia) el.insertAdjacentHTML('beforeend', '<div class="selo-ia">ilustração</div>');
     else if (info.credito) el.insertAdjacentHTML('beforeend', `<div class="credito">${info.credito}</div>`);
+    if (el._aoCarregar) { const f = el._aoCarregar; el._aoCarregar = null; if (el._video && el._video.videoWidth) f(); else if (el._video) el._video.addEventListener('loadedmetadata', f, { once: true }); }
     atualizaMidias();
   });
 }
@@ -455,8 +607,9 @@ function atualizaMidias() {
       const vis = ativa && visivel(el, r);
       if (vis && el._modo) { el._vis = true; return; }
       if (vis) {
-        if (!el._vis && el._som) { try { v.currentTime = 0; } catch (e) {} }
-        v.preload = 'auto'; v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {});
+        if (!el._vis) { el._pausado = false; el.classList.remove('pausado'); if (el._som) { try { v.currentTime = 0; } catch (e) {} } }
+        v.preload = 'auto'; v.muted = !(somLiberado && !mudo && el._som);
+        if (el._pausado) v.pause(); else v.play().catch(() => {});
       } else { v.pause(); v.muted = true; if (prox) v.preload = 'auto'; }
       el._vis = vis;
     });
@@ -503,7 +656,11 @@ function mostra(c, s, opt = {}) {
   atualizaMidias(); atualizaUI(); enviaEstado();
 }
 function irPara(i) { pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
-function proximo() { if (!iniciado) return comecar(); if (explorando) return irPara(pos); if (pos < N - 1) irPara(pos + 1); }
+function proximo() { if (!iniciado) return comecar(); if (explorando) return irPara(pos); if (pos < N - 1) irPara(pos + 1); else saiTelaCheia(); }
+/* depois do último slide, o próximo clique tira a apresentação da tela cheia */
+function saiTelaCheia() {
+  if (document.fullscreenElement) { try { navigator.keyboard && navigator.keyboard.unlock(); } catch (e) {} document.exitFullscreen().catch(() => {}); }
+}
 function anterior() { if (!iniciado) return; if (explorando) return irPara(pos); if (pos > 0) irPara(pos - 1); }
 /* qualquer pulo vira o novo ponto do roteiro: o próximo clique continua dali */
 function explorar(c, s) { const i = PASSOS.findIndex(p => p.c === c && p.s === s); if (i >= 0) irPara(i); }
@@ -577,7 +734,14 @@ function abreApresentador() {
   apWin = window.open('apresentador.html', 'apresentador_cbu', 'width=1500,height=950');
   setTimeout(atualizaEstadoAp, 800);
 }
-function telaCheia() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+function telaCheia() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().then(() => {
+      /* no Chrome/Edge, mantém o Esc para a visão geral (para sair: segurar Esc ou avançar depois do último slide) */
+      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {}
+    }).catch(() => {});
+  } else saiTelaCheia();
+}
 
 /* clique vindo da miniatura da tela do apresentador: age como um clique real no projetor */
 function cliqueRemoto(a) {
@@ -610,7 +774,8 @@ if (!MINI) {
   document.addEventListener('keydown', e => {
     const k = e.key;
     if (k === 'F5' || (k === 'r' && e.ctrlKey)) { e.preventDefault(); if (!iniciado) comecar(); return; }
-    if (k === 'F11' || k === 'F12') return;
+    if (k === 'F11') { e.preventDefault(); telaCheia(); return; }
+    if (k === 'F12') return;
     if (!$('#ajuda').classList.contains('oculta')) { if (['Escape', 'h', 'H', '?', 'Enter'].includes(k)) { alternaAjuda(false); e.preventDefault(); } return; }
     if (!iniciado) {
       if (['ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); comecar(); }
@@ -638,6 +803,8 @@ if (!MINI) {
     if (tile) { e.stopPropagation(); abreCaso(tile.dataset.caso); return; }
     if (e.target.closest('.interativo,button,.pino,#visao,#pilula')) return;
     if (preto) return alternaPreto();
+    const mv = e.target.closest('.painel-midia.on > .item-painel.vis');
+    if (mv && mv._video && !emAnalise(mv)) { e.stopPropagation(); alternaPausa(mv); mostraCtl(mv); return; }
     proximo();
   });
   palco.addEventListener('contextmenu', e => { e.preventDefault(); if (iniciado) anterior(); });

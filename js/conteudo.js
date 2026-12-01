@@ -21,7 +21,6 @@ const ESTAGIOS = {
   campo:        { nome: 'Investigação de campo Braufonet', cor: '#8FD3A8' },
   investigacao: { nome: 'Em investigação',              cor: '#F0A35E' },
   literatura:   { nome: 'Relato / literatura',          cor: '#C9CED6' },
-  definir:      { nome: 'Estágio a definir',            cor: '#8A93A3' }
 };
 
 /* Ordem regional-cronológica: PA → PI → CE → PB → PE → AL → BA */
@@ -32,7 +31,7 @@ const CASOS = [
     itens:[{ slot:'C02_newton_visita', rotulo:'foto da visita' },
            { slot:'C02_newton_colares', rotulo:'vídeo', analise:{ t:6.466, still:'midia/C02_newton_colares_analise.jpg', dim:[864,1920], marcas:[[509,606],[576,684]], zoom:4 } }],
     fala:'[[Ainda em Colares, em 14 de setembro de 2024]], a Braufonet esteve com Newton Cardoso. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
-  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'16 dez. 2025', estagio:'definir', slot:'C03_barras',
+  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'16 dez. 2025', estagio:'literatura', slot:'C03_barras',
     fala:'[[Seguindo para o Piauí, em Barras]], temos as Luzes de Barras, em 16 de dezembro de 2025. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
   { id:'C04', uf:'CE', cidade:'Quixadá', cid:'quixada', titulo:'Caso Luís Barroso', data:'3 abr. 1976', estagio:'literatura', slot:'C04_quixada',
     fala:'[[Em Quixadá, no Ceará]], encontramos o caso atribuído a Luís Barroso, em 3 de abril de 1976. [[É importante reconstruir a cronologia]], identificar os locais e procurar as fontes originais. {{detalhes a receber}}' },
@@ -42,7 +41,7 @@ const CASOS = [
     fala:'[[Em Pernambuco, começamos por Garanhuns]]: o caso Antônio Pau Ferro, em 10 de setembro de 1965. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
   { id:'C07', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Investigação Braufonet', data:'3 nov. 2024', estagio:'campo', slot:'C07_catimbau_2024', itens:[{ slot:'C07_catimbau_2024' }],
     fala:'[[No Vale do Catimbau, em 3 de novembro de 2024]], a Braufonet realizou uma investigação de campo. {{detalhes a receber}} [[▶ abrir registro]]' },
-  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01' }, { slot:'C08_arcoverde_02', rotulo:'vídeo 2' }],
+  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01' }, { slot:'C08_arcoverde_02', rotulo:'vídeo 2', foco:{ x:0.50, y:0.645, k:3 } }],
     fala:'[[Em Arcoverde, em junho de 2026]], o astrônomo Marlon Tenório filmou um UAP durante uma noite de observação astronômica. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
   { id:'C09', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Pesquisa de campo', data:'10–12 out. 2026', estagio:'campo', slot:'C09_catimbau_2026',
     fala:'[[De volta ao Vale do Catimbau, de 10 a 12 de outubro de 2026]], uma nova pesquisa de campo, com dois casos ainda em investigação. {{detalhes a receber}} [[▶ abrir registro]]' },
@@ -68,7 +67,8 @@ const CASOS = [
 
 /* Mídias de cada caso (foto, vídeo, aviso, matéria): cada item entra no painel; o clique seguinte
    (ou clicar nele) põe em tela cheia; o próximo mostra o item seguinte no painel ou, no último,
-   volta ao tamanho original. Vídeo com "analise": pausa no close → zoom → setas → conclui. */
+   volta ao tamanho original. Vídeo com "analise": pausa no close → zoom → setas → conclui.
+   Vídeo com "foco": depois da tela cheia, um clique a mais recomeça o vídeo com zoom no ponto de interesse. */
 const ROT_GRIFO = { amarelo:'🟨', azul:'🟦', laranja:'🟧' };
 CASOS.forEach(k => {
   k.itens = k.itens || [{ slot: k.slot }];
@@ -87,6 +87,7 @@ CASOS.forEach(k => {
       return;
     }
     seq.push({ i, e: 'cheia' }); marcas.push('[[⛶ tela cheia]]');
+    if (it.foco) { seq.push({ i, e: 'foco' }); marcas.push('[[🔍 zoom no foco — o vídeo recomeça]]'); }
     if (it.analise) ['pausa', 'zoom', 'setas', 'conclui'].forEach((e, j) => { seq.push({ i, e }); marcas.push(['[[⏸ o vídeo recomeça e pausa no close]]', '[[🔍 zoom no pescoço]]', '[[➘ setas nas marcas]]', '[[▶ sai do zoom e conclui o vídeo]]'][j]); });
   });
   seq.push({ i: k.itens.length - 1, e: 'painel2' }); marcas.push('[[↩ tamanho original]]');
@@ -387,6 +388,7 @@ CASOS.forEach((k, i) => {
       pm.classList.toggle('cheia', !['ficha', 'painel', 'painel2'].includes(st.e));
       if (window.__itemAtivo) window.__itemAtivo(el);
       if (it.analise && window.__analise) window.__analise(el, st.e, it.analise);
+      if (it.foco && window.__foco) window.__foco(el, st.e === 'foco', it.foco);
       if (it.tipo === 'materia' && window.__materia) window.__materia(el, st.e, it);
     }
   });

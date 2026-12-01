@@ -1,7 +1,7 @@
 {
-"versao": "4bdb6a4815",
-"numero": "v1.1",
-"data": "2026-11-30T21:00",
+"versao": "fcfb35e9ad",
+"numero": "v1.4",
+"data": "2026-11-30T22:00",
 "arquivos": [
 {
 "url": "apresentador.html",
@@ -10,8 +10,8 @@
 },
 {
 "url": "assets/estilo.css",
-"tam": 40317,
-"h": "3ad641db6121"
+"tam": 43056,
+"h": "278fb9e6e239"
 },
 {
 "url": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
@@ -95,8 +95,8 @@
 },
 {
 "url": "index.html",
-"tam": 6562,
-"h": "965f085da7fa"
+"tam": 6820,
+"h": "b54f03aa1430"
 },
 {
 "url": "js/apresentador.js",
@@ -105,28 +105,28 @@
 },
 {
 "url": "js/conteudo.js",
-"tam": 54136,
-"h": "6b7020be0c57"
+"tam": 54399,
+"h": "646fdf55ea12"
 },
 {
 "url": "js/mapa.js",
-"tam": 52449,
-"h": "68f895efd8d7"
+"tam": 53707,
+"h": "4e1215fa3902"
 },
 {
 "url": "js/midias.js",
-"tam": 5892,
-"h": "c285a1f60b3f"
+"tam": 6337,
+"h": "ed15b9037a49"
 },
 {
 "url": "js/motor.js",
-"tam": 49577,
-"h": "95683646b3a8"
+"tam": 60889,
+"h": "85c934c59162"
 },
 {
 "url": "js/versao.js",
-"tam": 140,
-"h": "d77a3060f448"
+"tam": 62,
+"h": "f14901c80dc6"
 },
 {
 "url": "manifest.webmanifest",
@@ -155,18 +155,18 @@
 },
 {
 "url": "midia/C07_catimbau_2024.mp4",
-"tam": 17607229,
-"h": "13650d0a169a"
+"tam": 11728820,
+"h": "b271769d2bf1"
 },
 {
 "url": "midia/C08_arcoverde_01.mp4",
-"tam": 2128420,
-"h": "faaee3b45b95"
+"tam": 2380587,
+"h": "7c0fefaccb09"
 },
 {
 "url": "midia/C08_arcoverde_02.mp4",
-"tam": 1019554,
-"h": "a418737de73b"
+"tam": 1136152,
+"h": "ea04c1e55546"
 },
 {
 "url": "midia/C10_olinda_01.mp4",
