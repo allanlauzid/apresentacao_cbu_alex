@@ -739,6 +739,8 @@ body.esperando #cenas,body.esperando #fundos,body.esperando #mapa,body.esperando
 /* guia da janela de projeção: arrastar e pôr em tela cheia */
 #guia-proj{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;padding:28px;background:radial-gradient(120% 90% at 15% 0%,#0f1a2e,#000819 62%);color:var(--texto)}
 #guia-proj.on{display:flex}
+/* contorno tracejado laranja: só enquanto a janela da projeção ainda NÃO está em tela cheia */
+#guia-proj::after{content:'';position:absolute;inset:0;border:14px dashed #FF8A1F;box-sizing:border-box;pointer-events:none}
 .gp-caixa{max-width:760px}
 .gp-tit{font-family:Oswald;font-weight:600;font-size:clamp(30px,5vw,44px);line-height:1;text-transform:uppercase;letter-spacing:.02em;color:var(--ouro-cl)}
 .gp-passos{list-style:none;counter-reset:gp;margin:26px 0 30px;padding:0}
@@ -813,3 +815,38 @@ body.gire-on #kupim-badge-wrap { display: none; }
 .k-logo-wrap svg { width: 20px; height: auto; display: block; animation: k-hue-wave 8s ease-in-out infinite; }
 #kupim-badge .badge-text { flex: 0 0 auto; width: max-content; max-width: 500px; padding-left: 2px; padding-right: 35px; font: 400 1rem/1.6 Inter, system-ui, sans-serif; color: #eff3f8; opacity: .94; white-space: normal; text-align: right; }
 #kupim-badge .badge-text b { font-weight: 600; }
+
+/* botão ▶ quando o vídeo não toca (embaixo, centralizado) */
+#vplay{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:none;opacity:.8;pointer-events:none}
+#vplay.on{display:block}
+#vplay .vp-dots{display:block;position:relative;width:38px;height:38px;animation:vp-gira 1.1s linear infinite}
+#vplay .vp-dots i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ouro-cl)}
+#vplay .vp-dots i:nth-child(1){transform:rotate(0deg) translateY(-15px)}
+#vplay .vp-dots i:nth-child(2){transform:rotate(120deg) translateY(-15px)}
+#vplay .vp-dots i:nth-child(3){transform:rotate(240deg) translateY(-15px)}
+@keyframes vp-gira{to{transform:rotate(360deg)}}
+/* anel que enche em 3 s antes da barra de controles abrir (mesma altura das bolinhas) */
+#anel-menu{position:fixed;left:50%;bottom:22px;width:38px;height:38px;transform:translateX(-50%);z-index:60;pointer-events:none;opacity:0}
+#anel-menu.on{opacity:.8}
+#anel-menu svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+#anel-menu circle{fill:none;stroke:var(--ouro-cl);stroke-width:3;stroke-linecap:round;stroke-dasharray:100.53;stroke-dashoffset:100.53}
+#anel-menu.on circle{animation:anel-enche 3s linear forwards}
+@keyframes anel-enche{to{stroke-dashoffset:0}}
+body.so-apres #anel-menu,body.modo-painel #anel-menu{display:none}
+body.so-apres #vplay{bottom:22px}
+
+/* BARRA: grupo do vídeo do slide e download do .zip */
+#barra .azul{background:#0f3a8a;border:1px solid #4f8ef7;color:#e8f0ff;padding:9px 14px;border-radius:6px;font:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#barra .azul:hover{background:#1850c0}
+#barra .azul[aria-disabled=true]{opacity:.42;cursor:not-allowed}
+#barra .azul[aria-disabled=true]:hover{background:#0f3a8a}
+#barra #grp-video{display:flex;gap:6px;align-items:center;border:1px solid #4f8ef7;border-radius:9px;padding:3px 3px 3px 10px;background:rgba(15,58,138,.22)}
+#barra #grp-video.apagado{border-color:rgba(79,142,247,.4)}
+#barra #gv-nome{font-family:Plex;font-size:12px;color:#bcd2ff;padding:0 4px 0 0;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#barra #grp-video.apagado #gv-nome{color:#7d94bf}
+#aviso-barra{position:fixed;left:50%;transform:translateX(-50%) translateY(8px);z-index:102;max-width:min(760px,92vw);background:#0a1321;border:1px solid #4f8ef7;border-radius:10px;padding:12px 16px;color:#e8f0ff;font:14px/1.45 Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#aviso-barra.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+#aviso-barra kbd{background:#16233d;border:1px solid #4f8ef7;border-radius:4px;padding:1px 6px;font-family:Plex,monospace;font-size:12px}
+#aviso-barra code{display:block;margin-top:8px;padding:6px 8px;background:#000819;border-radius:6px;font-family:Plex,monospace;font-size:12px;color:#bcd2ff;word-break:break-all;user-select:all}
+#barra #grp-video .azul{white-space:nowrap;padding:8px 12px}
+#barra #gv-nome{flex:0 0 auto;max-width:300px}

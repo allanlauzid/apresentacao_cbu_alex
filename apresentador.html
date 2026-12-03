@@ -102,6 +102,14 @@ aside h4{font-family:Oswald;font-weight:500;font-size:14px;letter-spacing:.12em;
 .mini.agora:hover{outline:2px solid var(--ouro-cl);outline-offset:2px}
 .mini-dica{position:absolute;left:8px;top:8px;z-index:3;pointer-events:none;font-family:Plex;font-size:12px;color:#000819;background:var(--ouro-cl);padding:2px 8px;border-radius:3px;opacity:0;transition:opacity .2s}
 .mini.agora:hover .mini-dica{opacity:1}
+.ap-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:none;opacity:.8;pointer-events:none}
+.ap-play.on{display:block}
+.vp-dots{display:block;position:relative;width:34px;height:34px;animation:vp-gira 1.1s linear infinite}
+.vp-dots i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#E2C67F}
+.vp-dots i:nth-child(1){transform:rotate(0deg) translateY(-13px)}
+.vp-dots i:nth-child(2){transform:rotate(120deg) translateY(-13px)}
+.vp-dots i:nth-child(3){transform:rotate(240deg) translateY(-13px)}
+@keyframes vp-gira{to{transform:rotate(360deg)}}
 .mini-alvo{position:absolute;z-index:3;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0}
 .mini-alvo.on{animation:toque .5s ease-out}
 @keyframes toque{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
@@ -155,7 +163,8 @@ body.foco #rot::-webkit-scrollbar-thumb{background:transparent}
     <div class="mini agora" id="m-agora"><iframe id="f-agora" src="index.html#miniatura"></iframe>
       <div class="mini-toque" id="toque" title="Clique aqui = clique na tela do projetor (botão direito = voltar)"></div>
       <div class="mini-dica">clique aqui = clique no projetor</div>
-      <div class="mini-alvo" id="alvo"></div></div>
+      <div class="mini-alvo" id="alvo"></div>
+      <div class="ap-play" id="ap-play"><span class="vp-dots" role="status" aria-label="Vídeo da projeção carregando"><i></i><i></i><i></i></span></div></div>
     <h4>Próximo clique</h4>
     <div class="prox"><div class="mini" id="m-prox"><iframe id="f-prox" src="index.html#miniatura"></iframe></div><div class="prox-txt" id="prox-txt">–</div></div>
   </aside>

@@ -178,9 +178,18 @@ function faixa() {
   } else { f.className = 'faixa'; f.innerHTML = ''; }
 }
 
+/* ---------- botão ▶ (vídeo que não toca na tela do projetor) ---------- */
+let vidVisto = 0;
+function desenhaPlay(d) {
+  const b = $('#ap-play'); if (!b) return;
+  b.classList.toggle('on', !!d.falta);   // 3 bolinhas girando enquanto o vídeo do projetor não toca
+}
+setInterval(() => { if (vidVisto && Date.now() - vidVisto > 4000) { vidVisto = 0; desenhaPlay({ falta: false }); } }, 1000);
+
 /* ---------- comunicação ---------- */
 addEventListener('message', e => {
   const d = e.data || {};
+  if (d.t === 'vid') { vidVisto = Date.now(); desenhaPlay(d); return; }
   if (d.t === 'estado') { const antes = est.iniciado; est = d; ultimoEstado = Date.now(); desenha(); if (!est.iniciado) poeFoco(false); else if (!antes) agendaFoco(); }
 });
 function ola() { if (proj && !proj.closed) proj.postMessage({ t: 'ola' }, '*'); }

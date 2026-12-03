@@ -12,6 +12,8 @@ const PROJ = !MINI && location.hash.indexOf('projecao') >= 0;   // janela de pro
 /* celular: tela de toque e a menor dimensão da tela abaixo de 600 px (tablets e notebooks ficam de fora) */
 const CELULAR = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
 const APRES_DIRETO = !MINI && !PROJ && (CELULAR || /[?&]apresentacao(?:[=&#]|$)/.test(location.search));
+const OFFLINE = location.protocol === 'file:';      // aberta como arquivo no computador
+const ZIP_URL = 'https://github.com/kupimdigital/apresentacao_cbu/archive/refs/heads/main.zip';
 const $ = s => document.querySelector(s);
 if (APRES_DIRETO) document.body.classList.add('so-apres');   // esconde barra e ajuda (CSS)
 const palco = $('#palco'), mapaSvg = $('#mapa'), cenasEl = $('#cenas'), visaoEl = $('#visao');
@@ -322,11 +324,15 @@ async function acha(base, soImg) {
   const L = await listaPronta;
   if (L) {
     if (!conjunto) conjunto = new Set(L.arquivos.map(a => a.url));
-    if (!soImg) for (const e of EXT_V) if (conjunto.has(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+    if (!soImg) for (const e of EXT_V) {
+      if (conjunto.has(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+    }
     for (const e of EXT_I) if (conjunto.has(`midia/${base}.${e}`)) return { tipo: 'foto', url: `midia/${base}.${e}` };
     return null;
   }
-  if (!soImg) for (const e of EXT_V) if (await testaVid(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+  if (!soImg) for (const e of EXT_V) {
+    if (await testaVid(`midia/${base}.${e}`)) return { tipo: 'video', url: `midia/${base}.${e}` };
+  }
   for (const e of EXT_I) if (await testaImg(`midia/${base}.${e}`)) return { tipo: 'foto', url: `midia/${base}.${e}` };
   return null;
 }
@@ -532,7 +538,7 @@ function hidrata(el) {
   sonda(slot).then(r => {
     if (!r) return;
     el.innerHTML = '';
-    if (painel) { el.classList.add('contem'); el.insertAdjacentHTML('afterbegin', '<canvas class="desfoque" width="96" height="54"></canvas>'); el._cv = el.firstChild; }
+    if (painel) { el.classList.add('contem'); { el.insertAdjacentHTML('afterbegin', '<canvas class="desfoque" width="96" height="54"></canvas>'); el._cv = el.firstChild; } }
     if (r.tipo === 'lista') {
       const d = document.createElement('div'); d.className = 'lista'; el.appendChild(d);
       el._itens = r.itens.map(it => {
@@ -650,6 +656,7 @@ function atualizaCamadas(parado) {
   });
 }
 function atualizaMidias() {
+  atualizaGrupoVideo();
   atualizaCamadas(esperando || modoPainel);
   if (esperando || modoPainel) { raizes.forEach(r => r._midias.forEach(el => { if (el._video) { el._video.pause(); el._vis = false; } })); return; }
   raizes.forEach((r, i) => {
@@ -692,6 +699,64 @@ setInterval(() => {
 /* =====================================================================
    NAVEGAÇÃO
    ===================================================================== */
+/* =====================================================================
+   VÍDEO DO SLIDE: caminho exato do arquivo original (só no modo offline) + download do .zip
+   ===================================================================== */
+const WIN = /Win/i.test(navigator.platform || navigator.userAgent), MAC = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+function videoDoSlide() {
+  const r = raizes[view.c]; if (!r) return null;
+  const achados = [];
+  r._midias.forEach(el => {
+    if (!visivel(el, r)) return;
+    const v = el._itens ? (el._itens[Math.max(0, el._idx)] || {}).v : el._video;
+    const src = v && v.getAttribute('src'); if (!src) return;
+    achados.push({ rel: src, fundo: el.classList.contains('fundo') });   // arquivo original (midia/)
+  });
+  return achados.find(a => !a.fundo) || achados[0] || null;      // prefere o vídeo do caso ao fundo
+}
+function atualizaGrupoVideo() {
+  const g = $('#grp-video'); if (!g) return;
+  let v = null; try { v = OFFLINE ? videoDoSlide() : null; } catch (e) {}   // antes de tudo ficar pronto, raizes ainda não existe
+  const ok = OFFLINE && !!v;
+  g._v = v; g.classList.toggle('apagado', !ok);
+  $('#gv-nome').textContent = !OFFLINE ? 'modo offline' : v ? v.rel.replace(/\//g, ' ▸ ') : 'sem vídeo';
+  const dica = !OFFLINE ? 'Recurso do modo offline: abra o index.html pelo computador (arquivo local) para usar.' : !v ? 'Este slide não tem vídeo.' : '';
+  g.title = dica;
+  g.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    b.title = ok ? (b.id === 'gv-copia-video' ? 'Copiar o caminho completo do vídeo original' : 'Copiar o caminho completo da pasta do vídeo') : dica;
+  });
+}
+function caminhoLocal(rel) {
+  try {
+    const u = new URL(rel, location.href); const p = decodeURIComponent(u.pathname);
+    if (u.host) return ('\\\\' + u.host + p).replace(/\//g, '\\').replace(/\\$/, '');       // pasta de rede
+    if (/^\/[A-Za-z]:\//.test(p)) return p.slice(1).replace(/\//g, '\\').replace(/\\$/, ''); // Windows
+    return p.replace(/\/$/, '');                                                                // Mac / Linux
+  } catch (e) { return ''; }
+}
+async function copiaTexto(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+let tAviso = 0;
+function avisoBarra(html) {
+  let a = $('#aviso-barra'); if (!a) { a = document.createElement('div'); a.id = 'aviso-barra'; a.addEventListener('click', () => a.classList.remove('on')); document.body.appendChild(a); }
+  const b = $('#barra'); a.style.bottom = ((b ? b.offsetHeight : 0) + 34) + 'px';
+  a.innerHTML = html; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 12000);
+}
+async function copiaCaminho(tipo) {
+  const g = $('#grp-video'); if (!g || !g._v || !OFFLINE) return;
+  const rel = tipo === 'pasta' ? g._v.rel.replace(/\/[^/]*$/, '') : g._v.rel;
+  const cam = caminhoLocal(rel); if (!cam) return;
+  const ok = await copiaTexto(cam);
+  const o = tipo === 'pasta' ? 'a pasta abre no Explorador de Arquivos' : 'o vídeo abre no programa padrão';
+  const passo = WIN ? `Aperte <kbd>Win</kbd> + <kbd>R</kbd>, cole com <kbd>Ctrl</kbd> + <kbd>V</kbd> e dê <kbd>Enter</kbd>: ${o}.`
+    : MAC ? `No Finder, aperte <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>G</kbd>, cole com <kbd>⌘</kbd> <kbd>V</kbd> e dê <kbd>Enter</kbd>.${tipo === 'pasta' ? '' : ' Se só abrir a pasta, dê duplo clique no vídeo.'}`
+    : 'Cole o caminho no gerenciador de arquivos.';
+  avisoBarra(`<b>${ok ? 'Caminho copiado.' : 'Não consegui copiar sozinho: selecione e copie o texto abaixo.'}</b> ${passo}<code>${cam.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`);
+}
+
 function mostra(c, s, opt = {}) {
   const ant = view.c, mudouCena = c !== ant || opt.forca;
   view = { c, s };
@@ -843,6 +908,7 @@ function executa(cmd, arg) {
     case 'iniciar': if (!iniciado) comecar(); break;
     case 'ajuda': alternaAjuda(); break;
     case 'clique': cliqueRemoto(arg || {}); break;
+    case 'forcaplay': VPLAY.forca(); break;
   }
 }
 
@@ -891,12 +957,19 @@ if (!MINI) {
   $('#pil-adota').addEventListener('click', e => { e.stopPropagation(); adotar(); });
 
   document.querySelectorAll('#barra [data-cmd]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); b.blur(); executa(b.dataset.cmd); }));
+  atualizaGrupoVideo();
+  $('#gv-copia-video').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); if (e.currentTarget.getAttribute('aria-disabled') !== 'true') copiaCaminho('video'); });
+  $('#gv-copia-pasta').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); if (e.currentTarget.getAttribute('aria-disabled') !== 'true') copiaCaminho('pasta'); });
+  $('#b-zip').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); avisoBarra('<b>Download do site completo (.zip) iniciado.</b> Quando terminar, <b>extraia</b> o .zip e abra o <b>index.html</b> da pasta extraída. Precisa de internet.'); });
   $('#prep-tela').onclick = telaCheia;
   $('#prep-ajuda').onclick = () => alternaAjuda(true);
   $('#ajuda-fechar').onclick = () => alternaAjuda(false);
 
   // barra e cursor
-  let tCursor = 0, tBarra = 0; const barra = $('#barra');
+  let tCursor = 0, tBarra = 0, tAnel = 0; const barra = $('#barra');
+  const anel = document.createElement('div'); anel.id = 'anel-menu'; anel.setAttribute('aria-hidden', 'true');
+  anel.innerHTML = '<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16"/></svg>'; document.body.appendChild(anel);
+  const cancelaAnel = () => { clearTimeout(tAnel); tAnel = 0; anel.classList.remove('on'); };
   /* quando a barra de controles aparece, o aviso "voltar ao roteiro" sobe para ficar visível acima dela */
   const pilula = $('#pilula');
   window.__ajustaPilula = () => {
@@ -908,13 +981,22 @@ if (!MINI) {
   new MutationObserver(window.__ajustaPilula).observe(barra, { attributes: true, attributeFilter: ['class'] });
   /* aba com seta no topo da barra: esconde a barra até o mouse sair e voltar à parte de baixo */
   let barraBloq = false;
-  $('#barra-ocultar').addEventListener('click', e => { e.stopPropagation(); barraBloq = true; barra.classList.remove('on'); e.currentTarget.blur(); });
+  $('#barra-ocultar').addEventListener('click', e => { e.stopPropagation(); barraBloq = true; cancelaAnel(); barra.classList.remove('on'); e.currentTarget.blur(); });
   addEventListener('mousemove', e => {
     document.body.classList.remove('cursor-oculto'); clearTimeout(tCursor);
     tCursor = setTimeout(() => document.body.classList.add('cursor-oculto'), 2500);
     if (barraBloq && e.clientY < innerHeight - 160) barraBloq = false;   // saiu da parte de baixo: libera
-    if (e.clientY > innerHeight - 90 && iniciado && !barraBloq) { barra.classList.add('on'); clearTimeout(tBarra); }
-    else if (!barra.matches(':hover')) { clearTimeout(tBarra); tBarra = setTimeout(() => barra.classList.remove('on'), 1200); }
+    if (e.clientY > innerHeight - 90 && iniciado && !barraBloq) {
+      clearTimeout(tBarra);
+      // com o mouse na parte de baixo, o anel amarelo enche em 3 s e só então a barra abre
+      if (!barra.classList.contains('on') && !tAnel) {
+        anel.classList.add('on');
+        tAnel = setTimeout(() => { tAnel = 0; anel.classList.remove('on'); barra.classList.add('on'); }, 3000);
+      }
+    } else {
+      cancelaAnel();
+      if (!barra.matches(':hover')) { clearTimeout(tBarra); tBarra = setTimeout(() => barra.classList.remove('on'), 1200); }
+    }
   });
   // dica de nome da cena na visão geral
   visaoEl.addEventListener('mousemove', e => {
@@ -928,6 +1010,85 @@ if (!MINI) {
     tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
   });
 }
+
+/* =====================================================================
+   VIGIA DE REPRODUÇÃO + BOTÃO ▶
+   Força os vídeos que deveriam estar tocando. Se o navegador recusar o som (autoplay),
+   toca mudo na hora e o botão ▶ aparece (um clique libera o som). Se o vídeo não toca por
+   falta de carga, o botão mostra ao lado a porcentagem já baixada. O painel recebe o mesmo estado.
+   ===================================================================== */
+const VPLAY = (() => {
+  if (MINI) return { forca() {} };
+  const box = document.createElement('div');
+  box.id = 'vplay';
+  box.innerHTML = '<span class="vp-dots" role="status" aria-label="Carregando o vídeo"><i></i><i></i><i></i></span>';
+  document.body.appendChild(box);
+  ['click', 'mousedown', 'contextmenu', 'touchstart', 'touchend'].forEach(ev => box.addEventListener(ev, e => e.stopPropagation()));
+  const pct = v => { try { const d = v.duration; if (!d || !isFinite(d) || !v.buffered.length) return 0; return Math.max(0, Math.min(100, Math.floor(v.buffered.end(v.buffered.length - 1) / d * 100))); } catch (e) { return 0; } };
+  function alvos() {
+    const l = [];
+    if (esperando || modoPainel || !iniciado || preto) return l;
+    Object.values(camadas).forEach(cam => { const v = cam.midia && cam.midia._video; if (v && cam.vivo) l.push({ v, som: false, fundo: true }); });
+    const r = raizes[view.c];
+    if (r) r._midias.forEach(el => { const v = el._video; if (v && el._vis && !el._pausado && !emAnalise(el)) l.push({ v, som: !!el._som && somLiberado && !mudo, fundo: false }); });
+    return l;
+  }
+  // tocando mudo porque o navegador recusou o som também conta como "tocando" (um clique em qualquer lugar devolve o som)
+  const toca = a => !a.v.paused && !a.v.ended && a.v.readyState >= 3 && !(a.som && a.v.muted && !a.v._semSom);
+  function tenta(a) {
+    const v = a.v;
+    if (v.error && Date.now() - (v._tl || 0) > 3000) { v._tl = Date.now(); try { v.load(); } catch (e) {} }
+    v.preload = 'auto';
+    v.muted = !a.som || !!v._semSom;
+    const p = v.play();
+    if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError' && !v.muted) { v._semSom = true; v.muted = true; v.play().catch(() => {}); } });
+  }
+  /* vídeo que não destrava com play(): recarrega no mesmo ponto (reinicia o decodificador) */
+  function recarrega(v) {
+    try {
+      const t = v.currentTime || 0;
+      v.addEventListener('loadedmetadata', () => {
+        try { v.currentTime = Math.max(0, Math.min(t, (v.duration || t) - 0.1)); } catch (e) {}
+        v.play().catch(() => {});
+      }, { once: true });
+      v.load();
+    } catch (e) {}
+  }
+  let ultimo = '', tEnvio = 0;
+  function envia(falta, pc) {
+    const k = falta + ':' + pc, agora = Date.now();
+    if (k === ultimo && agora - tEnvio < 1500) return;
+    ultimo = k; tEnvio = agora;
+    const m = { t: 'vid', falta, pct: pc };
+    try { if (PROJ && window.opener && !window.opener.closed) window.opener.postMessage(m, '*'); } catch (e) {}
+    try { if (apWin && !apWin.closed) apWin.postMessage(m, '*'); } catch (e) {}
+  }
+  function tick() {
+    const l = alvos();
+    let ruins = [];
+    l.forEach(a => {
+      if (toca(a)) { a.v._ruim = 0; return; }
+      tenta(a);
+      a.v._ruim = (a.v._ruim || 0) + 1;
+      if (a.v._ruim === 5 || (a.v._ruim > 5 && a.v._ruim % 8 === 0)) recarrega(a.v);   // ~2,5 s parado, depois a cada ~4 s
+      if (a.v._ruim >= 3) ruins.push(a);      // ~1,5 s sem tocar
+    });
+    let falta = ruins.length > 0, pc = null;
+    if (falta) {
+      const a = ruins.find(x => !x.fundo) || ruins[0];
+      if (a.v.readyState < 3) pc = pct(a.v);
+    }
+    box.classList.toggle('on', falta);   // 3 bolinhas girando; somem sozinhas quando o vídeo volta a tocar
+    envia(falta, pc);
+  }
+  function forca() { alvos().forEach(a => { a.v._semSom = false; a.v._ruim = 0; tenta(a); }); setTimeout(tick, 400); }
+  // qualquer clique ou tecla nesta janela também devolve o som aos vídeos que tocaram mudos
+  const gesto = () => { alvos().forEach(a => { if (a.v._semSom) { a.v._semSom = false; tenta(a); } }); };
+  document.addEventListener('pointerdown', gesto, true);
+  document.addEventListener('keydown', gesto, true);
+  setInterval(tick, 500);
+  return { forca };
+})();
 
 /* =====================================================================
    COMUNICAÇÃO COM A TELA DO APRESENTADOR (funciona offline, sem servidor)
@@ -1129,7 +1290,7 @@ addEventListener('message', e => {
       tot += a.tam;
       if (idx[a.url] !== a.h) continue;
       if (!c) continue;
-      const r = await (a.url.startsWith('midia/') ? c : n).match(chave(a.url)); if (!r) continue;
+      const r = await (/^midia\//.test(a.url) ? c : n).match(chave(a.url)); if (!r) continue;
       if (conferir === true) { const t = (await r.blob()).size; if (t !== a.tam) { delete idx[a.url]; continue; } }
       ok++; okB += a.tam;
     }
@@ -1158,7 +1319,7 @@ addEventListener('message', e => {
     let feito = s.okB, erros = 0;
     for (const a of s.L.arquivos) {
       if (cancelar) break;
-      const cache = a.url.startsWith('midia/') ? s.c : s.n;
+      const cache = /^midia\//.test(a.url) ? s.c : s.n;
       if (s.idx[a.url] === a.h && (await cache.match(chave(a.url)))) continue;
       estado(`Baixando ${a.url.split('/').pop()}… <span class="pwa-pct">${Math.round(100 * feito / s.tot)}%</span>`);
       try {

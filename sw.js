@@ -15,7 +15,7 @@ self.addEventListener('install', e => {
       const lista = await r.json();
       const c = await caches.open(NUCLEO);
       await c.put('arquivos.json', new Response(JSON.stringify(lista), { headers: { 'Content-Type': 'application/json' } }));
-      const nucleo = lista.arquivos.filter(a => !a.url.startsWith('midia/')).map(a => a.url);
+      const nucleo = lista.arquivos.filter(a => !/^midia\//.test(a.url)).map(a => a.url);
       await c.addAll(['./', ...nucleo]);
     } catch (err) { /* sem rede: instala assim mesmo; o cache é preenchido depois */ }
     self.skipWaiting();

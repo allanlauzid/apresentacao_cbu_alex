@@ -10,6 +10,17 @@ COMO ABRIR
   - Não, uma tela só: esta janela vira a tela de espera; o 1º clique ou clicker começa.
   Se o navegador bloquear a janela de projeção, permita pop-ups para o site.
 
+SE O VIDEO TRAVAR
+  No navegador, desligue a decodificacao de video por hardware (edge://flags ou chrome://flags ->
+  "Hardware-accelerated video decode" -> Disabled) e reinicie o navegador.
+
+BARRA DE BAIXO (mouse parado na parte de baixo por 3 s)
+  Grupo azul 'Caminho do video' / 'Caminho da pasta' = copia o caminho EXATO do arquivo original do
+  video do slide. So funciona com o index.html aberto como arquivo no computador. Windows: Win + R,
+  colar (Ctrl + V), Enter. Mac: Finder, Cmd + Shift + G, colar.
+  Seta para baixo (azul) = baixa o site completo em .zip do GitHub (precisa de internet; extraia o .zip e
+  abra o index.html da pasta). Com ?apresentacao a barra nao aparece.
+
 INSTALAR COMO APLICATIVO (PC ou celular) — 100% OFFLINE
   Só funciona pelo endereço https do site publicado (ex.: GitHub Pages), no Chrome ou Edge.
   Na tela de preparação: "Instalar como aplicativo" -> aceitar o aviso -> ele baixa e confere
