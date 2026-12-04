@@ -17,6 +17,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;color:var(--texto);font-family:Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{position:relative} /* corta o #palco dentro do body: sem isso o celular "infla" a página (aviso de girar fora da tela, slides cortados) */
 body.cursor-oculto, body.cursor-oculto *{cursor:none !important}
 button{font:inherit;cursor:pointer}
 
