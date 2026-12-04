@@ -25,28 +25,39 @@ const ESTAGIOS = {
 
 /* Ordem regional-cronológica: PA → PI → CE → PB → PE → AL → BA */
 const CASOS = [
-  { id:'C01', uf:'PA', cidade:'Colares', cid:'colares', titulo:'Operação Prato', data:'set.–nov. 1977', estagio:'oficial', slot:'C01_operacao_prato', itens:[{ slot:'C01_operacao_prato' }],
+  { id:'C01', uf:'PA', cidade:'Colares', cid:'colares', titulo:'Operação Prato', data:'set.–nov. 1977', estagio:'oficial', slot:'C01_operacao_prato',
+    itens:[{ tipo:'colagem', imgs:[
+        { src:'midia/C01_jornal_1.webp', pos:[60, 50, 900, 509], rot:-2.5 },
+        { src:'midia/C01_jornal_2.webp', pos:[1130, 50, 700, 599], rot:2.5 },
+        { src:'midia/C01_jornal_3.webp', pos:[330, 585, 560, 479], rot:-2 },
+        { src:'midia/C01_jornal_4.webp', pos:[1200, 590, 390, 476], rot:1.5 }] },
+      { slot:'C01_operacao_prato', rotulo:'foto da Operação Prato', entraSuave:true }],
     fala:'[[Começamos pelo Pará, em Colares]]: a Operação Prato, entre setembro e novembro de 1977, que acabamos de ver em detalhe. [[Ela é o ponto de partida]] deste mapa. ⟪Há documentos oficiais dessa operação disponíveis para consulta, como o Relatório nº 01, de 25 de novembro de 1977, e o Fundo de Objetos Voadores Não Identificados do Arquivo Nacional.⟫' },
   { id:'C02', uf:'PA', cidade:'Colares', cid:'colares', titulo:'Newton Cardoso', data:'14 set. 2024', estagio:'campo', slot:'C02_newton_colares',
-    itens:[{ slot:'C02_newton_visita', rotulo:'foto da visita' },
-           { slot:'C02_newton_colares', rotulo:'vídeo', analise:{ t:6.466, still:'midia/C02_newton_colares_analise.jpg', dim:[864,1920], marcas:[[509,606],[576,684]], zoom:4 } }],
+    itens:[{ slot:'C02_newton_visita', rotulo:'foto de Newton Cardoso' },
+           { slot:'C02_newton_colares', rotulo:'vídeo', pulaCheia:true, analise:{ t:6.466, still:'midia/C02_newton_colares_analise.jpg', dim:[864,1920], marcas:[[509,606],[576,684]], zoom:4 } }],
     fala:'[[Ainda em Colares, em 14 de setembro de 2024]], a Braufonet esteve com Newton Cardoso. {{detalhes do caso a receber}} [[▶ abrir registro]]' },
-  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'dez. 2025', rev:true, estagio:'literatura', slot:'C03_barras',
-    fala:'[[Seguindo para o Piauí, em Barras]], temos as Luzes de Barras, ⟪em dezembro de 2025⟫. ⟪Moradores da zona rural, em localidades como Cajazeiras, Lameirão e Malhada de Pedra, relataram luzes recorrentes, e a imprensa já noticiava os relatos em 12 de dezembro. Uma análise técnica publicada em 20 de dezembro associou uma das gravações a satélites Starlink, o que vale para aquela gravação, não necessariamente para os demais relatos.⟫ [[▶ abrir registro]]' },
-  { id:'C04', uf:'CE', cidade:'Quixadá', cid:'quixada', titulo:'Caso Luís Barroso', data:'3 abr. 1976', rev:true, estagio:'literatura', slot:'C04_quixada',
+  { id:'C03', uf:'PI', cidade:'Barras', cid:'barras', titulo:'Luzes de Barras', data:'dez. 2025', rev:true, estagio:'literatura', slot:'C03_barras', itens:[{ slot:'C03_barras', iniPausado:true }],
+    fala:'[[Seguindo para o Piauí, em Barras]], temos as Luzes de Barras, ⟪em dezembro de 2025⟫. ⟪Moradores da zona rural, em localidades como Cajazeiras, Lameirão e Malhada de Pedra, relataram luzes recorrentes, e a imprensa já noticiava os relatos em 12 de dezembro. Uma análise técnica publicada em 20 de dezembro associou uma das gravações a satélites Starlink, o que vale para aquela gravação, não necessariamente para os demais relatos.⟫ [[▶ vejam a reportagem]]' },
+  { id:'C04', uf:'CE', cidade:'Quixadá', cid:'quixada', titulo:'Caso Luís Barroso', data:'3 abr. 1976', rev:true, estagio:'literatura', slot:'C04_quixada_02',
+    itens:[{ slot:'C04_quixada_02', rotulo:'foto relacionada ao caso' }],
     fala:'[[Em Quixadá, no Ceará]], encontramos o caso atribuído a Luís Barroso, em 3 de abril de 1976 ⟪(a data mais sustentada pelas fontes; uma reportagem de 2026 indica 26 de abril)⟫. [[É importante reconstruir a cronologia]], identificar os locais e procurar as fontes originais. ⟪Luís Barroso era comerciante e tinha uma propriedade rural na região; o relato fala de um objeto luminoso durante o deslocamento até lá. Ainda falta localizar o recorte original de abril de 1976.⟫' },
-  { id:'C05', uf:'PB', cidade:'Guarabira', cid:'guarabira', titulo:'Onda de avistamentos', data:'final de 1995 – 1997', rev:true, estagio:'literatura', slot:'C05_guarabira',
+  { id:'C05', uf:'PB', cidade:'Guarabira', cid:'guarabira', titulo:'Onda de avistamentos', data:'final de 1995 – 1997', rev:true, estagio:'literatura', slot:'C05_guarabira', itens:[{ slot:'C05_guarabira', iniPausado:true }],
     fala:'[[Em Guarabira, na Paraíba]], ⟪do final de 1995 a 1997⟫, temos uma onda de avistamentos [[que merece um levantamento organizado]] de datas, locais, testemunhos e possíveis explicações convencionais. ⟪Em abril de 1996, os relatos chegaram à Assembleia Legislativa da Paraíba, e uma pesquisa presencial foi feita em janeiro de 1997. O início e o último avistamento ainda não estão datados com certeza.⟫' },
   { id:'C06', uf:'PE', cidade:'Garanhuns', cid:'garanhuns', titulo:'Caso Antônio Pau Ferro', data:'10 set. 1965', rev:true, estagio:'literatura', slot:'C06_garanhuns',
+    itens:[{ slot:'C06_garanhuns_01', rotulo:'foto na plantação' }, { slot:'C06_garanhuns_02', rotulo:'retrato com o tomate' }, { slot:'C06_garanhuns_03', rotulo:'recorte de jornal da época' }],
     fala:'[[Em Pernambuco, começamos por Garanhuns]]: o caso Antônio Pau Ferro, em 10 de setembro de 1965. ⟪Antônio Pau Ferro, tratorista da Prefeitura de Garanhuns, relatou ter visto dois objetos circulares e seres de pequena estatura enquanto trabalhava em sua plantação. Segundo a SBEDV, a data é 10 de setembro; outros catálogos indicam 11, e o município também varia entre as compilações.⟫ [[▶ abrir registro]]' },
   { id:'C07', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Investigação Braufonet', data:'3 nov. 2024', estagio:'campo', slot:'C07_catimbau_2024', itens:[{ slot:'C07_catimbau_2024' }],
     fala:'[[No Vale do Catimbau, em 3 de novembro de 2024]], a Braufonet realizou uma investigação de campo. {{detalhes a receber}} [[▶ abrir registro]]' },
-  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01', foco:{ x:0.54, y:0.66, k:2.5 } }],
-    fala:'[[Em Arcoverde, em junho de 2026]], o astrônomo Marlon Tenório filmou um UAP durante uma noite de observação astronômica. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
   { id:'C09', uf:'PE', cidade:'Vale do Catimbau', cid:'catimbau', titulo:'Pesquisa de campo', data:'10–12 out. 2026', estagio:'campo', slot:'C09_catimbau_2026',
+    itens:[{ slot:'C09_catimbau_2026_01', rotulo:'foto com luz normal', cartao:'Luz normal', tag:'Luz normal · foto' }, { slot:'C09_catimbau_2026_02', rotulo:'vídeo com luz normal', tag:'Luz normal · vídeo', pulaCheia:true, analise:{ t:7.675, still:'midia/C09_catimbau_2026_02_analise.webp', dim:[1080,1920], marcas:[[509,738]], zoom:4.5, dir:165 } }, { slot:'C09_catimbau_2026_03', rotulo:'foto com luz ultravioleta', cartao:'Com ultravioleta #1', tag:'Ultravioleta A · foto' }, { slot:'C09_catimbau_2026_04', rotulo:'vídeo 1 com luz ultravioleta', tag:'Ultravioleta A · vídeo', pulaCheia:true, analise:{ t:2.14, still:'midia/C09_catimbau_2026_04_analise.webp', dim:[1080,1920], marcas:[[543,727]], zoom:4.5, dir:10 } }, { slot:'C09_catimbau_2026_05_quadro', rotulo:'quadro do vídeo 2', cartao:'Com ultravioleta #2', tag:'Ultravioleta B · quadro do vídeo' }, { slot:'C09_catimbau_2026_05', rotulo:'vídeo 2 com luz ultravioleta', tag:'Ultravioleta B · vídeo', pulaCheia:true, analise:{ t:6.44, still:'midia/C09_catimbau_2026_05_analise.webp', dim:[1080,1920], marcas:[[481,319]], zoom:4.5, dir:45 } }],
     fala:'[[De volta ao Vale do Catimbau, de 10 a 12 de outubro de 2026]], uma nova pesquisa de campo, com dois casos ainda em investigação. {{detalhes a receber}} [[▶ abrir registro]]' },
-  { id:'C10', uf:'PE', cidade:'Olinda', cid:'olinda', titulo:'Filmagem na praia — Water Veríssimo*', nota:'* Water Veríssimo é membro da Braufonet — Rede Brasileira de Ufologia', data:'26 out. 2026 · 19h43', estagio:'video', slot:'C10_olinda', itens:[{ slot:'C10_olinda_01' }, { slot:'C10_olinda_02', rotulo:'vídeo 2' }],
-    fala:'[[Em Olinda, no dia 26 de outubro de 2026]], às 19h43, Water Veríssimo, membro da Braufonet, filmou um objeto voador não identificado numa praia. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
+  { id:'C08', uf:'PE', cidade:'Arcoverde', cid:'arcoverde', titulo:'Filmagem de UAP — Marlon Tenório', data:'jun. 2026', estagio:'video', slot:'C08_arcoverde', itens:[{ slot:'C08_arcoverde_01', pulaCheia:true, foco:{ x:0.54, y:0.66, k:2.5 } },
+      { slot:'C08_arcoverde_02', rotulo:'foto do cruzeiro novo', audio:'midia/C08_arcoverde_02.m4a', info:[['Data','04/04/2025'],['Hora','18h30'],['Local','Cruzeiro Novo, Arcoverde'],['Celular','Moto Edge 60'],['Exposição','longa, 15 segundos'],['ISO','1800']] },
+      { slot:'C08_arcoverde_03', rotulo:'segunda foto do cruzeiro novo', audio:'midia/C08_arcoverde_03.m4a', info:[['Data','04/04/2025'],['Hora','19h'],['Local','Cruzeiro Novo, Arcoverde'],['Celular','Moto Edge 60'],['Exposição','longa, 15 segundos'],['ISO','1800']] }],
+    fala:'[[Em Arcoverde, em junho de 2026]], o astrônomo Marlon Tenório filmou um UAP durante uma noite de observação astronômica. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
+  { id:'C10', uf:'PE', cidade:'Olinda', cid:'olinda', titulo:'Filmagem de UAP na praia — Water Veríssimo*', nota:'* Water Veríssimo é membro da Braufonet — Rede Brasileira de Ufologia', data:'26 out. 2026 · 19h43', estagio:'video', slot:'C10_olinda', itens:[{ slot:'C10_olinda_01' }, { slot:'C10_olinda_02', rotulo:'vídeo 2' }],
+    fala:'[[Em Olinda, no dia 26 de outubro de 2026]], às 19h43, Water Veríssimo, membro da Braufonet, filmou um fenômeno aéreo não identificado numa praia. [[▶ vejam a filmagem]] {{detalhes a receber}}' },
   { id:'C11', uf:'AL', cidade:'Maceió', cid:'maceio', titulo:'UAPs em Maceió', data:'9 nov. 1957', estagio:'literatura', slot:'C11_maceio',
     itens:[{ tipo:'aviso' },
            { tipo:'materia', rotulo:'matéria da Gazeta de Alagoas', img:'midia/C11_maceio_materia.webp', tam:[1620,6040],
@@ -60,37 +71,52 @@ const CASOS = [
                { id:'juiz',   cor:'laranja', tag:'Relato indireto',   quem:'Juiz Claudemiro Avelino', rets:[[55, 4667, 1077, 41], [55, 4710, 1142, 39], [55, 4753, 1086, 40], [55, 4796, 1155, 40], [55, 4838, 1116, 40], [55, 4880, 207, 39]] } ] }],
     fala:'[[Em Alagoas, em Maceió]], temos o registro de UAPs em 9 de novembro de 1957. [[Deste caso não existem fotos nem vídeos]]: o que existe são os relatos das testemunhas, e é exatamente aí que o método faz diferença. {{detalhes a receber}}' },
   { id:'C12', uf:'BA', cidade:'Feira de Santana', cid:'feira', titulo:'Queda de objeto — Beto Lima', data:'12 jan. 1995', rev:true, estagio:'literatura', slot:'C12_feira',
-    fala:'[[Na Bahia, em Feira de Santana]], temos o relato de queda de objeto associado a Beto Lima, em 12 de janeiro de 1995. [[Aqui, precisamos procurar registros independentes]] e documentação contemporânea. ⟪Beto Lima procurou a imprensa baiana em janeiro de 1995, e os pesquisadores Alberto Romero e Emanuel Paranhos investigaram o relato. A data aparece como 12 ou 15 de janeiro, e a queda do objeto não está comprovada por documentação independente.⟫' },
-  { id:'C13', uf:'BA', cidade:'Igatu · Chapada Diamantina', cid:'igatu', titulo:'Investigação de campo Braufonet', data:'17 set. 2025', estagio:'campo', slot:'C13_igatu', itens:[{ slot:'C13_igatu' }],
+    itens:[{ tipo:'aviso' },
+           { tipo:'materia', rotulo:'matéria do g1', img:'midia/C12_feira_materia.webp', tam:[1400,10742], tagx:1030,
+             fonte:'Fonte: g1 Feira de Santana · Maylla Nunes · 18/09/2026',
+             legenda:[['roxo','Ilustração'],['amarelo','Testemunho'],['laranja','Relato indireto'],['azul','Registro em livro'],['verde','Situação atual']],
+             vistas:{"pagina":[0,0,1400,1446],"ilu1":[0,3106,1400,826],"livro":[0,6135,1400,720],"ilu2":[0,4514,1400,824],"dias":[0,2323,1400,720],"exercito":[0,9025,1400,720],"g1":[0,9688,1400,822]},
+             grifos:[{"id":"ilu1","cor":"roxo","tag":"Ilustração","quem":"Alberto Romero","texto":"Representação artística ligada ao relato: um ser peludo em primeiro plano e, ao fundo, a lagoa com duas pessoas.","rets":[[66,3236,902,566]],"ilustra":true},{"id":"livro","cor":"amarelo","tag":"Testemunho","quem":"Seu Beto, no livro de Romero","texto":"Algo luminoso na lagoa, do tamanho de um Fusca, de onde saíram duas criaturas.","rets":[[328,6338,556,30],[136,6370,748,30],[136,6400,748,30],[136,6432,748,30],[136,6462,748,30],[136,6496,748,30],[136,6526,748,30],[136,6558,748,30],[136,6590,748,30],[136,6622,748,30]]},{"id":"ilu2","cor":"roxo","tag":"Ilustração","quem":"Alberto Romero","texto":"A cena descrita: o objeto aberto na água, um ser peludo e outro de aparência humana na margem.","rets":[[66,4644,902,564]],"ilustra":true},{"id":"dias","cor":"laranja","tag":"Relato indireto","quem":"João Dias, ambientalista","texto":"Diz ter ouvido a história de Seu Beto e ido à fazenda dois dias depois.","rets":[[64,2464,884,38],[64,2502,884,38],[64,2542,884,38],[64,2708,884,38],[64,2748,884,38],[64,2786,884,38],[64,2826,884,38],[64,2864,884,38]]},{"id":"exercito","cor":"azul","tag":"Exército","quem":"Livro de Alberto Romero","texto":"Blecaute na noite de 12/01/1995 e três caminhões saindo do 35º BI.","rets":[[416,9250,534,38],[74,9288,876,38],[74,9328,876,38],[74,9366,876,38],[74,9404,876,38],[74,9444,876,38],[74,9482,876,38]]},{"id":"g1","cor":"verde","tag":"Situação atual","quem":"Reportagem do g1","texto":"Sem comprovação das principais evidências. O 35º BI informa desconhecer o assunto.","rets":[[628,9818,332,38],[64,9856,480,38],[64,10224,884,38],[64,10264,884,38],[64,10302,884,38],[64,10342,884,38]]}] }],
+    fala:'[[Na Bahia, em Feira de Santana]], temos o relato de queda de objeto associado a Beto Lima, o Seu Beto, em 12 de janeiro de 1995, na Lagoa da Berreca. [[Deste caso não existem fotos nem vídeos]]: o que existe são relatos, um registro em livro e ilustrações.' },
+  { id:'C13', uf:'BA', cidade:'Igatu · Chapada Diamantina', cid:'igatu', titulo:'Investigação de campo Braufonet', data:'17 set. 2025', estagio:'campo', slot:'C13_igatu', itens:[{ slot:'C13_igatu' }, { slot:'C13_igatu_capa', rotulo:'imagem de quem aparece no vídeo' }, { slot:'C13_igatu_02', rotulo:'vídeo de Igatu' }, { slot:'C13_chiquinho', rotulo:'entrevista com o guia Chiquinho' }],
     fala:'[[E fechamos em Igatu, na Chapada Diamantina]], com a investigação de campo da Braufonet em 17 de setembro de 2025. {{detalhes a receber}} [[▶ abrir registro]]' }
 ];
 
 /* Mídias de cada caso (foto, vídeo, aviso, matéria): cada item entra no painel; o clique seguinte
-   (ou clicar nele) põe em tela cheia; o próximo mostra o item seguinte no painel ou, no último,
-   volta ao tamanho original. Vídeo com "analise": pausa no close → zoom → setas → conclui.
+   (ou clicar nele) põe em tela cheia; o próximo troca direto para o item seguinte, ainda em tela cheia
+   (só aviso/matéria passam pelo painel) e, depois do último, volta ao tamanho original. Vídeo com "analise": pausa no close → zoom → setas → conclui.
    Vídeo com "foco": depois da tela cheia, um clique a mais recomeça o vídeo com zoom no ponto de interesse. */
-const ROT_GRIFO = { amarelo:'🟨', azul:'🟦', laranja:'🟧' };
+const ROT_GRIFO = { amarelo:'🟨', azul:'🟦', laranja:'🟧', verde:'🟩', roxo:'🟪' };
 CASOS.forEach(k => {
   k.itens = k.itens || [{ slot: k.slot }];
   const seq = [{ i: -1, e: 'ficha' }], marcas = [];
   k.itens.forEach((it, i) => {
-    seq.push({ i, e: 'painel' });
-    if (i > 0) marcas.push(`[[▶ ${it.rotulo || 'item ' + (i + 1)}]]`);
+    const ant = k.itens[i - 1], seguido = i > 0 && ant && !['aviso', 'materia'].includes(ant.tipo) && !['aviso', 'materia'].includes(it.tipo);
+    const rot = it.rotulo || 'item ' + (i + 1);
+    if (it.tipo === 'colagem') {   // vários recortes na tela: um novo a cada clique (o 1º usa a marca da fala)
+      it.imgs.forEach((g, n) => { seq.push({ i, e: 'jn' + (n + 1) }); if (i > 0 || n > 0) marcas.push(`[[📰 ${n + 1}º recorte de jornal]]`); });
+      return;
+    }
+    if (seguido) { if (!it.pulaCheia) marcas.push(`[[▶ ${rot} em tela cheia]]`); }   // continua em tela cheia: troca direto, sem voltar ao painel
+    else { seq.push({ i, e: 'painel' }); if (i > 0) marcas.push(`[[▶ ${rot}]]`); }
+    if (it.cartao) { seq.push({ i, e: 'cartao' }); marcas.push(`[[▮ cartão: ${it.cartao}]]`); }
     if (it.tipo === 'aviso') return;                       // o aviso fica só no painel
     if (it.tipo === 'materia') {
       seq.push({ i, e: 'pagina' }); marcas.push('[[📰 página da matéria]]');
       // cada trecho: 1º clique desloca até a região, 2º clique passa o marca-texto
       it.grifos.forEach(g => {
         seq.push({ i, e: 'ir-' + g.id }); marcas.push(`[[↓ ir até: ${g.quem}]]`);
-        seq.push({ i, e: g.id }); marcas.push(`[[${ROT_GRIFO[g.cor]} grifar ${g.tag.toLowerCase()}]]`);
+        seq.push({ i, e: g.id }); marcas.push(`[[${ROT_GRIFO[g.cor]} ${g.ilustra ? 'explicar' : 'grifar'} ${g.tag.toLowerCase()}]]`);
       });
       return;
     }
-    seq.push({ i, e: 'cheia' }); marcas.push('[[⛶ tela cheia]]');
+    if (!it.pulaCheia) { seq.push({ i, e: 'cheia' }); if (!seguido) marcas.push('[[⛶ tela cheia]]'); }   // pulaCheia: do painel vai direto à tela cheia já no zoom
+    if (it.audio) { seq.push({ i, e: 'audio' }); marcas.push('[[🔊 áudio que acompanha a foto]]'); }
     if (it.foco) { seq.push({ i, e: 'foco' }); marcas.push('[[🔍 zoom no foco — o vídeo recomeça]]'); }
     if (it.analise) ['pausa', 'zoom', 'setas', 'conclui'].forEach((e, j) => { seq.push({ i, e }); marcas.push(['[[⏸ o vídeo recomeça e pausa no close]]', '[[🔍 zoom no pescoço]]', '[[➘ setas nas marcas]]', '[[▶ sai do zoom e conclui o vídeo]]'][j]); });
   });
-  seq.push({ i: k.itens.length - 1, e: 'painel2' }); marcas.push('[[↩ tamanho original]]');
+  // o último clique já segue para a próxima parte (sem voltar ao tamanho pequeno); só a matéria de jornal mantém o passo final
+  if (k.itens[k.itens.length - 1].tipo === 'materia') { seq.push({ i: k.itens.length - 1, e: 'painel2' }); marcas.push('[[↩ tamanho original]]'); }
   k.seq = seq; k.fala += '\n' + marcas.join(' ');
 });
 
@@ -100,6 +126,16 @@ const RET = (cls = '') => `<svg class="ret ${cls}" viewBox="-50 -50 100 100"><ci
 const kicker = (t, s = 0, extra = '') => `<div class="abs kicker" data-s="${s}" style="${P(110, 90)}${extra}">${RET('mini')}<span>${t}</span></div>`;
 const midia = (slot, cls = '', extra = '') => `<div class="midia ${cls}" data-slot="${slot}" ${extra}></div>`;
 
+/* Brasil inteiro, centralizado e discreto, com Norte e Nordeste em destaque (fica atrás do título) */
+function brasilFundo() {
+  const M = window.MAPA; if (!M) return '';
+  const us = Object.keys(M.estados), reg = NORTE.concat(NORDESTE);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  us.forEach(u => { const b = M.estados[u].b; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+  const h = 960, w = Math.round(h * (x1 - x0) / (y1 - y0));
+  return `<svg class="abs brasil-fundo" style="${P(Math.round(960 - w / 2), 60, w, h)}" viewBox="${x0 - 4} ${y0 - 4} ${x1 - x0 + 8} ${y1 - y0 + 8}">` +
+    us.map(u => `<path d="${M.estados[u].d}" class="${reg.includes(u) ? 'r' : ''}"/>`).join('') + `</svg>`;
+}
 function miniMapa(uf, cid) {
   const M = window.MAPA; if (!M) return '';
   const ufs = NORTE.concat(NORDESTE);
@@ -111,20 +147,25 @@ function miniMapa(uf, cid) {
     (c ? `<circle cx="${c[0]}" cy="${c[1]}" r="9" class="p"/><circle cx="${c[0]}" cy="${c[1]}" r="20" class="pa"/>` : '') + `</svg>`;
 }
 
+/* foto com dados da câmera (janela embaixo) e player de áudio que aparece e já toca */
+const extraFoto = (it, j) => `<div class="cx-info" data-item="${j}"><b>Dados do registro</b>${it.info.map(([a, b]) => `<div><span>${a}</span>${b}</div>`).join('')}</div>
+  <div class="cx-audio" data-item="${j}"><audio preload="auto" src="${it.audio}"></audio><button class="ca-btn" type="button" aria-label="Pausar ou tocar">❚❚</button>
+    <div class="ca-meio"><b>🔊 Áudio que acompanha a foto</b><div class="ca-barra"><i></i></div></div><span class="ca-t">0:00</span></div>`;
 const itemHTML = (it, j) => {
+  if (it.tipo === 'colagem') return `<div class="item-painel colagem">${it.imgs.map(g => `<img class="jn" src="${g.src}" alt="" style="${P(...g.pos)}--r:${g.rot}deg">`).join('')}</div>`;
   if (it.tipo === 'aviso') return `<div class="item-painel aviso"><svg class="av-ico" viewBox="0 0 64 64"><rect x="8" y="18" width="48" height="34" rx="5"/><circle cx="32" cy="35" r="10"/><path d="M22 18l4-7h12l4 7"/><path class="corte" d="M6 58L58 6"/></svg>
     <div class="av-t">Sem registro de imagem ou vídeo</div>
     <div class="av-d">O que existe deste caso são <b>relatos de testemunhas</b>.</div>
     <div class="av-m">Por isso o método importa: documentar · corroborar · preservar</div></div>`;
   if (it.tipo === 'materia') return `<div class="item-painel materia"><div class="mt-pag" style="width:${it.tam[0]}px;height:${it.tam[1]}px">
     <img src="${it.img}" alt="">
-    <div class="mt-tarja" style="${P(...it.tarja)}"><b>Imagem ilustrativa</b><span>não é registro do caso de 1957</span></div>
-    ${it.grifos.map(g => `<div class="mt-grifo g-${g.cor}" data-g="${g.id}">${g.rets.map((r, n) => `<i style="${P(...r)}transition-delay:${n * .12}s"></i>`).join('')}
-      <div class="mt-tag" style="${P(1250, g.rets[0][1] - 4, 340)}"><b>${g.tag}</b>${g.quem}</div></div>`).join('')}
+    ${it.tarja ? `<div class="mt-tarja" style="${P(...it.tarja)}"><b>Imagem ilustrativa</b><span>não é registro do caso de 1957</span></div>` : ''}
+    ${it.grifos.map(g => `<div class="mt-grifo g-${g.cor}${g.ilustra ? ' mt-ilu' : ''}" data-g="${g.id}">${g.rets.map((r, n) => `<i style="${P(...r)}transition-delay:${n * .12}s"></i>`).join('')}
+      <div class="mt-tag" style="${P(it.tagx || 1250, g.rets[0][1] - 4, 340)}"><b>${g.tag}</b>${g.quem}${g.texto ? `<p>${g.texto}</p>` : ''}</div></div>`).join('')}
     </div>
-    <div class="mt-legenda"><span class="g-amarelo">Testemunho direto</span><span class="g-azul">Registro de época</span><span class="g-laranja">Relato indireto</span></div>
+    <div class="mt-legenda">${(it.legenda || [['amarelo','Testemunho direto'],['azul','Registro de época'],['laranja','Relato indireto']]).map(([c, t]) => `<span class="g-${c}">${t}</span>`).join('')}</div>
     <div class="mt-fonte">${it.fonte}</div></div>`;
-  return midia(it.slot, 'cobre item-painel', `data-item="${j}"`);
+  return midia(it.slot, 'cobre item-painel' + (it.entraSuave ? ' entra-suave' : ''), `data-item="${j}"`);
 };
 const ficha = (k) => {
   const e = ESTAGIOS[k.estagio];
@@ -259,39 +300,15 @@ Essas distinções são essenciais para que a pesquisa ufológica tenha credibil
 [[O nosso compromisso deve ser investigar]], não antecipar conclusões.`
 });
 
-/* ---------------- 3. AMOSTRA ---------------- */
-const AMOSTRA = ['C01', 'C04', 'C05', 'C12', 'C10'];
-C({ id:'3', sec:3, nome:'Cinco referências', fundo:'escuro',
+/* ---------------- 3. MAPA DO BRASIL → COLARES ---------------- */
+C({ id:'3', sec:3, nome:'Do Brasil a Colares', fundo:'mapa',
+  mapa: s => s === 0
+    ? { vista:'brasil', rect:[560,60,1260,960], pinos:[] }
+    : { vista:'cid:colares', rect:[200,100,1520,880], regiao:NORTE.concat(NORDESTE), apagar:true, realce:['PA'], pinos:['colares'], ativo:'colares', info:[110,170] },
   html: `
-  <div class="abs centro" data-e="1" style="${P(0, 400, 1920)}">
-    <div class="kick-ouro">Uma amostra</div><div class="tit-xl">Cinco referências</div>
-    <div class="sub">entre os casos do Norte e do Nordeste</div></div>
-  ${AMOSTRA.map((id, i) => { const k = CASOS.find(c => c.id === id);
-    return `<div class="tile interativo" data-tile="${i}" data-caso="${id}">${midia(k.slot, 'cobre', 'data-mudo="1"')}
-      <div class="tile-rot"><b>${k.cidade}, ${k.uf}</b><span>${k.data.replace(/^.*?(\d{4}).*$/, '$1')}</span></div></div>`; }).join('')}`,
-  passo: (s, root) => {
-    const G = 8, L = [
-      [],
-      [[0,0,1920,1080]],
-      [[0,0,956,1080],[964,0,956,1080]],
-      [[0,0,956,536],[0,544,956,536],[964,0,956,1080]],
-      [[0,0,956,536],[0,544,956,536],[964,0,956,536],[964,544,956,536]],
-      [[0,0,956,536],[0,544,956,536],[964,0,956,536],[964,544,956,536],[460,250,1000,580]]
-    ][s] || [];
-    root.querySelectorAll('.tile').forEach((t, i) => {
-      const r = L[i];
-      if (r) { t.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;`; t.classList.add('on'); t.classList.toggle('destaque', i === 4); }
-      else { t.style.cssText = `left:1960px;top:0;width:956px;height:1080px;`; t.classList.remove('on'); }
-    });
-  },
-  roteiro: `[[Nesta apresentação, selecionei cinco referências]], uma amostra dos casos que vamos percorrer, que ajudam a demonstrar a diversidade dos relatos ufológicos no Norte e no Nordeste.
-[[O primeiro é a Operação Prato]], em Colares, no Pará, em 1977.
-[[O segundo é o caso Luís Barroso]], em Quixadá, no Ceará, em 1976.
-[[O terceiro é a onda de avistamentos em Guarabira]], na Paraíba, entre 1995 e 1997.
-[[O quarto é o relato de Feira de Santana]], na Bahia, em 1995, associado a Beto Lima.
-[[E o quinto é a filmagem de um óvni feita em Olinda]] por um dos membros da Braufonet, Water Veríssimo, na segunda-feira, 26 de outubro de 2026, às 19h43.
-É importante esclarecer que estes casos não estão todos no mesmo estágio de documentação. Alguns possuem maior presença na literatura ufológica, enquanto outros necessitam de investigação mais aprofundada.
-Não estamos aqui para apresentar todos os acontecimentos como conclusões definitivas, mas para discutir como podemos aprofundar a investigação de cada um deles.`
+  <div class="abs bloco-esq" data-e="1" style="${P(110, 420, 520)}">
+    <div class="tit-m prata">O Brasil inteiro,</div><div class="tit-m prata">um território de histórias</div></div>`,
+  roteiro: `[[Para colocar esses princípios em prática]], vamos olhar para o mapa do Brasil inteiro. [[E começar pelo Pará, na região de Colares.]]`
 });
 
 /* ---------------- 4. OPERAÇÃO PRATO ---------------- */
@@ -300,7 +317,7 @@ C({ id:'4.1', sec:4, nome:'Operação Prato', fundo:{ slot:'V04_colares_1977', v
   <div class="abs carimbo-grande" data-s="1" data-a="carimbo" style="${P(110, 360)}">
     <div class="tit-xxl">Operação Prato</div>
     <div class="meta">COLARES · PARÁ · 1977 &nbsp;&nbsp; 0°56′S 48°17′W</div></div>`,
-  roteiro: `[[Vamos começar]] por um dos episódios mais conhecidos da ufologia brasileira: [[a Operação Prato]], realizada na região de Colares, no Pará, em 1977.`
+  roteiro: `[[Este é um dos episódios mais conhecidos]] da ufologia brasileira: [[a Operação Prato]], realizada na região de Colares, no Pará, em 1977.`
 });
 
 C({ id:'4.2', sec:4, nome:'Relatos e investigação', fundo:{ slot:'F_prato_docs', veu:.55 },
@@ -354,18 +371,52 @@ C({ id:'4.5', sec:4, nome:'Analisar o documento', fundo:'estrelas',
 O objetivo não é defender antecipadamente uma interpretação, [[mas reconstruir os acontecimentos]] da maneira mais rigorosa possível.`
 });
 
+/* ---------------- 5. AMOSTRA (cinco referências) ---------------- */
+const AMOSTRA = ['C01', 'C04', 'C05', 'C12', 'C10'];
+C({ id:'5.0a', sec:5, nome:'Cinco referências', fundo:'escuro',
+  html: `
+  ${brasilFundo()}
+  <div class="abs centro" data-e="1" style="${P(0, 400, 1920)}">
+    <div class="kick-ouro">Uma amostra</div><div class="tit-xl">Cinco referências</div>
+    <div class="sub">entre os casos do Norte e do Nordeste</div></div>
+  ${AMOSTRA.map((id, i) => { const k = CASOS.find(c => c.id === id);
+    return `<div class="tile interativo" data-tile="${i}" data-caso="${id}">${midia('T_ref_' + k.cid, 'cobre', 'data-mudo="1"')}
+      <div class="tile-rot"><b>${k.cidade}, ${k.uf}</b><span>${k.data.replace(/^.*?(\d{4}).*$/, '$1')}</span></div></div>`; }).join('')}`,
+  passo: (s, root) => {
+    const G = 8, L = [
+      [],
+      [[0,0,1920,1080]],
+      [[0,0,956,1080],[964,0,956,1080]],
+      [[0,0,956,536],[0,544,956,536],[964,0,956,1080]],
+      [[0,0,956,536],[0,544,956,536],[964,0,956,536],[964,544,956,536]],
+      [[0,0,956,536],[0,544,956,536],[964,0,956,536],[964,544,956,536],[460,250,1000,580]]
+    ][s] || [];
+    root.querySelectorAll('.tile').forEach((t, i) => {
+      const r = L[i];
+      if (r) { t.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;`; t.classList.add('on'); t.classList.toggle('destaque', i === 4); }
+      else { t.style.cssText = `left:1960px;top:0;width:956px;height:1080px;`; t.classList.remove('on'); }
+    });
+  },
+  roteiro: `[[Mas a Operação Prato não é o único caso. Selecionei cinco referências]], uma amostra dos casos que vamos percorrer, que ajudam a demonstrar a diversidade dos relatos ufológicos no Norte e no Nordeste.
+[[O primeiro é a Operação Prato]], que acabamos de ver, em Colares, no Pará, em 1977.
+[[O segundo é o caso Luís Barroso]], em Quixadá, no Ceará, em 1976.
+[[O terceiro é a onda de avistamentos em Guarabira]], na Paraíba, entre 1995 e 1997.
+[[O quarto é o relato de Feira de Santana]], na Bahia, em 1995, associado a Beto Lima.
+[[E o quinto é a filmagem de um UAP feita em Olinda]] por um dos membros da Braufonet, Water Veríssimo, na segunda-feira, 26 de outubro de 2026, às 19h43.
+É importante esclarecer que estes casos não estão todos no mesmo estágio de documentação. Alguns possuem maior presença na literatura ufológica, enquanto outros necessitam de investigação mais aprofundada.
+Não estamos aqui para apresentar todos os acontecimentos como conclusões definitivas, mas para discutir como podemos aprofundar a investigação de cada um deles.`
+});
+
 /* ---------------- 5. MAPA DOS CASOS ---------------- */
 const NNE = NORTE.concat(NORDESTE);
-C({ id:'5.0', sec:5, nome:'Ampliando o mapa', fundo:'mapa',
-  mapa: s => s === 0
-    ? { vista:'cid:colares', rect:[200,100,1520,880], regiao:NNE, apagar:true, realce:['PA'], pinos:['colares'], ativo:'colares', info:[110,170] }
-    : { vista:'nne', rect:[560,80,1300,920], regiao:NNE, apagar:true, pinos:'todos', info:[110,170] },
+C({ id:'5.0b', sec:5, nome:'Ampliando o mapa', fundo:'mapa',
+  mapa: s => ({ vista:'nne', rect:[560,80,1300,920], regiao:NNE, apagar:true, pinos:'todos', info:[110,170] }),
   html: `${kicker('Ampliando o mapa de investigação')}
-  <div class="abs" data-s="1" style="${P(110, 330, 480)}">
+  <div class="abs" style="${P(110, 330, 480)}">
     <div class="tit-xl">13 casos</div><div class="sub">7 estados · 1957 a 2026</div>
-    <div class="legenda" data-cascata>${Object.keys(ESTAGIOS).filter(k => CASOS.some(c => c.estagio === k)).map(k => ESTAGIOS[k]).map(e => `<div class="selo-est" style="--c:${e.cor}"><i></i>${e.nome}</div>`).join('')}</div>
+    <div class="legenda" data-s="1" data-cascata>${Object.keys(ESTAGIOS).filter(k => CASOS.some(c => c.estagio === k)).map(k => ESTAGIOS[k]).map(e => `<div class="selo-est" style="--c:${e.cor}"><i></i>${e.nome}</div>`).join('')}</div>
   </div>`,
-  roteiro: `[[Embora a Operação Prato mereça um destaque especial]], não podemos limitar a pesquisa ufológica do Norte e do Nordeste a Colares, de setembro a novembro de 1977.
+  roteiro: `[[Essas cinco referências são apenas uma amostra]]: não podemos limitar a pesquisa ufológica do Norte e do Nordeste a um único episódio, como Colares, de setembro a novembro de 1977.
 [[Temos outros episódios que precisam de atenção.]]`
 });
 
@@ -375,7 +426,7 @@ CASOS.forEach((k, i) => {
     html: `
     <div class="abs ficha grande" data-e="1" style="${P(1180, 300, 640)}">${ficha(k)}</div>
     <div class="abs ficha compacta" data-s="1" style="${P(80, 70, 560)}">${ficha(k)}</div>
-    <div class="abs painel-midia" data-s="1" data-a="zoom" style="${P(680, 110, 1180, 664)}">${k.itens.map((it, j) => itemHTML(it, j)).join('')}</div>
+    <div class="abs painel-midia" data-s="1" data-a="zoom" style="${P(680, 110, 1180, 664)}">${k.itens.map((it, j) => itemHTML(it, j)).join('')}${k.itens.map((it, j) => it.audio ? extraFoto(it, j) : '').join('')}${k.itens.some(it => it.cartao) ? '<div class="cx-fade"></div><div class="cx-tag"></div><div class="cx-cartao"></div>' : ''}</div>
     <div class="abs nav-caso interativo" style="${P(680, 840, 1180)}">
       <button data-ir-caso="${i - 1}" ${i === 0 ? 'disabled' : ''}>‹ caso anterior</button>
       <span>${i + 1} / ${CASOS.length}</span>
@@ -386,8 +437,25 @@ CASOS.forEach((k, i) => {
       const pm = root.querySelector('.painel-midia'), els = [...pm.querySelectorAll(':scope > .item-painel')], el = els[i];
       els.forEach((x, j) => x.classList.toggle('vis', j === i));
       pm.classList.toggle('cheia', !['ficha', 'painel', 'painel2'].includes(st.e));
+      pm.classList.toggle('so-jornais', it.tipo === 'colagem');
+      if (it.tipo === 'colagem') { const n = +(/^jn(\d)$/.exec(st.e) || [0, 0])[1]; el.querySelectorAll('.jn').forEach((x, q) => x.classList.toggle('on', q < n)); }
+      if (it.iniPausado && el && window.__seguraVideo) window.__seguraVideo(el, ['ficha', 'painel', 'painel2'].includes(st.e));
+      pm.querySelectorAll('.cx-info,.cx-audio').forEach(x => x.classList.remove('on'));
+      const comInfo = !!it.audio && ['cheia', 'audio'].includes(st.e);
+      pm.classList.toggle('com-info', comInfo);
+      if (comInfo) pm.querySelector(`.cx-info[data-item="${i}"]`).classList.add('on');
+      pm.querySelectorAll('.cx-audio').forEach(x => { const on = comInfo && st.e === 'audio' && +x.dataset.item === i; x.classList.toggle('on', on); if (window.__audioFoto) window.__audioFoto(x, on); });
       if (window.__itemAtivo) window.__itemAtivo(el);
+      const cc = pm.querySelector('.cx-cartao');
+      if (cc) {
+        const tg = pm.querySelector('.cx-tag'), fd = pm.querySelector('.cx-fade'), cheia = pm.classList.contains('cheia');
+        cc.textContent = it.cartao || ''; cc.classList.toggle('on', st.e === 'cartao');
+        tg.textContent = it.tag || ''; tg.classList.toggle('on', cheia && !!it.tag && st.e !== 'cartao');
+        if (pm._i !== i && cheia && st.e !== 'cartao') { fd.classList.remove('on'); void fd.offsetWidth; fd.classList.add('on'); }
+        pm._i = i;
+      }
       if (it.analise && window.__analise) window.__analise(el, st.e, it.analise);
+      else pm.querySelectorAll('.analise').forEach(o => o.classList.remove('on'));
       if (it.foco && window.__foco) window.__foco(el, st.e === 'foco', it.foco);
       if (it.tipo === 'materia' && window.__materia) window.__materia(el, st.e, it);
     }
@@ -414,21 +482,31 @@ Não podemos compreender plenamente determinados acontecimentos apenas através 
 [[É necessário conhecer os territórios onde os episódios ocorreram.]]`
 });
 
+/* fotos/vídeo centralizados por cima do slide (cada um aparece num clique e sai no seguinte); o 1º usa o passo 2 */
+const fotosCentro = lista => `<div class="abs foto-blur" data-s="2" data-e="${lista.length + 2}" style="${P(0, 0, 1920, 1080)}"></div>` + lista.map(([slot, w0, h0], n) => {
+  const k = Math.min(1500 / w0, 800 / h0), w = Math.round(w0 * k), h = Math.round(h0 * k);
+  return `<div class="abs foto-cx" data-s="${n + 2}" data-e="${n + 3}" style="${P(Math.round(960 - w / 2), Math.round(540 - h / 2), w, h)}">${midia(slot, 'cobre')}</div>`;
+}).join('');
 [
-  ['6.2','Colares (PA)','colares','PA','F_campo_colares','Colares · Pará',['Entrevistas','Recuperação da memória local','Reconstrução da cronologia','Documentação da Operação Prato'],
-   `[[Na região de Colares, no Pará]], por exemplo, a investigação pode envolver [[entrevistas, recuperação da memória local]], reconstrução da cronologia e procura de documentação relacionada à Operação Prato.`],
-  ['6.3','Vale do Catimbau (PE)','catimbau','PE','F_campo_catimbau','Vale do Catimbau · Pernambuco',['Levantamento de relatos','Características do local','Condições de observação','Registros fotográficos'],
-   `[[No Vale do Catimbau, em Pernambuco]], podemos desenvolver [[levantamentos de relatos]], estudar as características do local e procurar compreender as condições de observação e os registros fotográficos existentes.`],
-  ['6.4','Chapada Diamantina (BA)','igatu','BA','F_campo_chapada','Chapada Diamantina · Bahia',['Mapeamento de testemunhos','Locais de observação','Hipóteses × informações ambientais'],
-   `[[Na Chapada Diamantina, na Bahia]], podemos trabalhar com o [[mapeamento de testemunhos]], identificação dos locais de observação e confronto de hipóteses com informações ambientais.`]
-].forEach(([id, nome, cid, uf, slot, lugar, acoes, fala]) => C({ id, sec:6, nome, fundo:{ slot, veu:.35, veuPasso:{1:.55} },
+  ['6.2','Colares (PA)','colares','PA','T_ref_colares','Colares · Pará',['Entrevistas','Recuperação da memória local','Reconstrução da cronologia','Documentação da Operação Prato'],
+   `[[Na região de Colares, no Pará]], por exemplo, a investigação pode envolver [[entrevistas, recuperação da memória local]], reconstrução da cronologia e procura de documentação relacionada à Operação Prato. Aqui, um registro de uma dessas visitas. [[📷 registro de campo]]`,
+   fotosCentro([['F_campo_colares', 1600, 740]])],
+  ['6.3','Guarabira (PB)','guarabira','PB','F_campo_guarabira_estatua','Guarabira · Paraíba',['Datas e locais dos avistamentos','Testemunhos','Possíveis explicações convencionais'],
+   `[[Em Guarabira, na Paraíba]], o trabalho de campo ajuda a organizar [[datas, locais e testemunhos]], e a examinar possíveis explicações convencionais. Aqui, a equipe no alto da cidade e em visita a moradores. [[📷 registro de campo]] [[📷 outro registro de campo]]`,
+   fotosCentro([['F_guarabira_1', 991, 477], ['F_guarabira_2', 1599, 922]])],
+  ['6.4','Vale do Catimbau (PE)','catimbau','PE','F_campo_catimbau','Vale do Catimbau · Pernambuco',['Levantamento de relatos','Características do local','Condições de observação','Registros fotográficos'],
+   `[[No Vale do Catimbau, em Pernambuco]], o foco está [[nos relatos]], nas características do local, nas condições de observação e nos registros fotográficos.`],
+  ['6.5','Chapada Diamantina (BA)','igatu','BA','F_campo_igatu_vila','Igatu • Chapada Diamantina',['Mapeamento de testemunhos','Locais de observação','Hipóteses × informações ambientais'],
+   `[[Já na Chapada Diamantina, na Bahia]], trabalhamos com o [[mapeamento de testemunhos]], a identificação dos locais de observação e o confronto de hipóteses com as informações ambientais. Vejam alguns registros da equipe em campo. [[📷 registro de campo]] [[📷 outro registro]] [[📷 mais um registro]] [[▶ vejam o vídeo do campo]] [[▶ mais um vídeo do campo]]`,
+   fotosCentro([['F_chapada_2', 1086, 1448], ['F_chapada_3', 1600, 900], ['F_chapada_4', 1448, 1086], ['C13_chapada_video', 848, 478], ['C13_chapada_video_02', 1280, 576]])]
+].forEach(([id, nome, cid, uf, slot, lugar, acoes, fala, extra = '']) => C({ id, sec:6, nome, fundo:{ slot, veu:.35, veuPasso:{1:.55} },
   html: `
-  <div class="abs mm" style="${P(1560, 60, 300, 300)}">${miniMapa(uf, cid)}</div>
+  <div class="abs mm-campo" style="${P(990, 270, 860, 700)}">${miniMapa(uf, cid)}</div>
   <div class="abs" style="${P(110, 110, 1200)}"><div class="kick-ouro">Pesquisa de campo</div><div class="tit-l">${lugar}</div></div>
-  <div class="abs chips vert" data-s="1" data-cascata style="${P(110, 420, 900)}">${acoes.map(a => `<span>${a}</span>`).join('')}</div>`,
+  <div class="abs chips vert" data-s="1" data-cascata style="${P(110, 420, 900)}">${acoes.map(a => `<span>${a}</span>`).join('')}</div>${extra}`,
   roteiro: fala }));
 
-C({ id:'6.5', sec:6, nome:'Planejar e preservar', fundo:'estrelas',
+C({ id:'6.6', sec:6, nome:'Planejar e preservar', fundo:'estrelas',
   html: `
   <div class="abs" style="${P(110, 110, 1700)}"><div class="tit-m">Uma pesquisa de campo precisa ser <span class="ouro">planejada</span></div></div>
   <div class="abs checklist" data-s="1" data-cascata style="${P(110, 290, 780)}"><h4>Planejar</h4>
@@ -535,6 +613,59 @@ Quero reforçar que [[o nosso objetivo não é presumir]] que todos os arquivos 
 A transparência documental é importante independentemente do resultado que os documentos venham a apresentar.`
 });
 
+/* ---- 8.3 a 8.5: acervo da Aeronáutica (material do Alexandre; PDF BR DFANBSB ARX.719 / COMDABRA) ---- */
+C({ id:'8.3', sec:8, nome:'O acervo da Aeronáutica', fundo:{ slot:'V09_arquivo', veu:.84 },
+  html: `${kicker('Um exemplo concreto')}
+  <div class="abs" style="${P(110, 210, 740)}"><div class="kick-ouro">Arquivo Nacional</div>
+    <div class="tit-m">Fundo “Objeto Voador Não Identificado”</div>
+    <div class="sub">Código BR DFANBSB ARX</div></div>
+  <div class="abs nota-sian" style="${P(110, 450, 740)}"><b>SIAN</b> · Sistema de Informações do Arquivo Nacional<span>Procurar o documento original, não apenas reproduções em sites de terceiros.</span></div>
+  <div class="abs doc-ficha" data-s="1" data-e="2" style="${P(110, 680, 740)}"><b>COMDABRA · 9 fev. 2001</b>
+    <span>“Resumo Estatístico de Ocorrências de OVNI”</span><span class="peq">ARX.719 · 178 páginas · informação desclassificada</span></div>
+  <div class="abs stat-bloco" data-s="2" style="${P(110, 660, 740)}"><b>133</b><span>ocorrências no Pará</span><i>cerca de 20% das 662 do país · Pernambuco: 11</i></div>
+  <div class="abs doc-quadro capa" data-s="1" data-e="2" style="${P(900, 140, 920, 713)}">${midia('F_comdabra_capa', 'cobre')}</div>
+  <div class="abs cred-doc" data-s="1" data-e="2" style="${P(900, 866, 920)}">Fonte: Arquivo Nacional · BR DFANBSB ARX.719 (COMDABRA) · capa</div>
+  <div class="abs doc-quadro tabela" data-s="2" style="${P(880, 250, 960, 527)}">${midia('F_comdabra_estados', 'cobre')}
+    <i class="dest-linha" style="left:.4%;top:85%;width:45%;height:6.2%"></i>
+    <i class="dest-linha suave" style="left:54%;top:16.5%;width:44%;height:6.4%"></i></div>
+  <div class="abs cred-doc" data-s="2" style="${P(880, 790, 960)}">Fonte: Arquivo Nacional · BR DFANBSB ARX.719 (COMDABRA) · p. 6, recorte das tabelas</div>
+  <div class="abs caixa-frase" data-s="3" style="${P(110, 930, 1700)}"><b>Registros</b> reunidos pelo COMDABRA <i>≠</i> casos confirmados</div>`,
+  roteiro: `[[Um exemplo concreto está no Arquivo Nacional]], que guarda o fundo documental sobre fenômenos aéreos não identificados, sob o código BR DFANBSB ARX. Os documentos originais podem ser consultados no Sistema de Informações do Arquivo Nacional, o SIAN, e é lá que devemos procurar o original, e não apenas reproduções em sites de terceiros.
+[[Um dos documentos mais relevantes é o Resumo Estatístico do COMDABRA]], produzido pela Aeronáutica em 9 de fevereiro de 2001 e hoje desclassificado. Ele reúne 662 ocorrências registradas no Brasil.
+[[Nesse levantamento, o Pará aparece em primeiro lugar]], com 133 ocorrências, cerca de 20% do total. Pernambuco aparece com 11.
+[[Mas são registros, não casos confirmados]]: o próprio documento informa que esses casos não foram submetidos a pesquisa científica.`
+});
+
+C({ id:'8.4', sec:8, nome:'Pernambuco nos registros oficiais', fundo:{ slot:'V09_arquivo', veu:.86 },
+  html: `${kicker('Pernambuco · registros oficiais')}
+  <div class="abs stat-bloco" style="${P(110, 190, 800)}"><b>11</b><span>ocorrências no COMDABRA</span><i>1,66% do total nacional · levantamento de 2001</i></div>
+  <div class="abs stat-bloco" data-s="1" style="${P(1010, 190, 800)}"><b>18</b><span>registros no catálogo independente</span><i>fundo BR DFANBSB ARX · de 1971 a 2024</i></div>
+  <div class="abs caixa-frase" data-s="2" style="${P(110, 510, 1700)}"><b>Contagens diferentes:</b> 18 registros <i>≠</i> 18 avistamentos confirmados pela FAB</div>
+  ${[['ARX.0.0.132', '1971', 'Recife e Olinda', 'Telegramas, recortes de jornais e cópia do Livro do Oficial do Dia'],
+     ['ARX.0.0.272', '4 jun. 1989', 'Recife', 'Luz azul relatada por um piloto, registrada no controle de área e enviada à defesa aeroespacial'],
+     ['ARX.0.0.525', '1997 / 1998', 'Recife', 'Questionário padronizado do COMDABRA para registrar ocorrências']]
+    .map((d, i) => `<div class="abs dossie" data-s="${i + 3}" style="${P(110 + i * 590, 650, 540, 360)}"><b>${d[0]}</b><div class="d-ano">${d[1]}</div><div class="d-loc">${d[2]}</div><div class="d-txt">${d[3]}</div></div>`).join('')}
+  <div class="abs cred-doc" data-s="3" style="${P(110, 1024, 1700)};text-align:left">Descrição dos dossiês: segundo o catálogo independente · a conferir nos documentos originais, no SIAN</div>`,
+  roteiro: `[[Em Pernambuco, o COMDABRA registra 11 ocorrências]], cerca de 1,66% do total nacional.
+[[Um levantamento independente do mesmo fundo identificou 18 registros]] associados ao estado, entre 1971 e 2024.
+[[Mas são contagens diferentes]]: os 18 registros não são 18 avistamentos confirmados pela FAB, porque alguns itens podem ser documentos administrativos ou complementares de uma mesma ocorrência.
+[[O primeiro dossiê de destaque é de 1971]], segundo o catálogo independente, em Recife e Olinda, com telegramas, recortes de jornais e uma cópia do Livro do Oficial do Dia, reunindo relatos de objetos luminosos.
+[[O segundo é de 4 de junho de 1989, em Recife]]: um piloto comunicou a observação de uma luz azul móvel, que acompanhava o sentido de deslocamento da aeronave. O relato foi registrado no Livro de Ocorrências do Centro de Controle de Área de Recife e formalizado pelo Serviço Regional de Proteção ao Voo. Em 8 de junho, foi encaminhado ao Núcleo do Comando de Defesa Aeroespacial Brasileiro. Isso não significa que o objeto tenha sido identificado como extraterrestre, mas mostra que a ocorrência foi formalmente registrada e comunicada no âmbito militar.
+[[O terceiro, de 1997 ou 1998, também em Recife]], é um questionário padronizado do COMDABRA, com data, horário, localização, duração, formato, trajetória, condições meteorológicas, existência de fotos ou filmagens e a qualificação dos observadores. A data provável é 1997, embora esteja catalogado sob 1998. Esses detalhes vêm do catálogo independente e precisam ser conferidos nos documentos originais, no SIAN.`
+});
+
+C({ id:'8.5', sec:8, nome:'Outras fontes militares', fundo:{ slot:'V09_arquivo', veu:.86 },
+  html: `${kicker('Outras fontes militares')}
+  <div class="abs" style="${P(110, 170, 1700)}"><div class="tit-m">Além da Aeronáutica</div></div>
+  <div class="abs dossie fonte" data-s="1" style="${P(110, 340, 830, 400)}"><b>Marinha do Brasil</b><div class="d-loc">Diretoria do Patrimônio Histórico e Documentação da Marinha</div><div class="d-txt">DPHDM · Rio de Janeiro<br>arquivo@dphdm.mar.mil.br</div></div>
+  <div class="abs dossie fonte" data-s="2" style="${P(980, 340, 830, 400)}"><b>Exército Brasileiro</b><div class="d-loc">Sem relatórios históricos de casos</div><div class="d-txt">Segundo o Ministério da Defesa, por causa das antigas regras de destruição de documentos sigilosos</div></div>
+  <div class="abs centro frase-ouro" data-s="3" style="${P(0, 850, 1920)}">Uma resposta negativa também precisa ser registrada.</div>`,
+  roteiro: `[[Além da Aeronáutica]], outras instituições militares podem contribuir para a pesquisa histórica.
+[[A Marinha do Brasil]] tem, segundo o Ministério da Defesa, a Diretoria do Patrimônio Histórico e Documentação da Marinha, no Rio de Janeiro, como instituição para consulta aos arquivos.
+[[Já o Exército Brasileiro]], segundo o Ministério da Defesa, não possui relatórios históricos de casos disponíveis, em razão das antigas regras de destruição de documentos sigilosos.
+[[Mesmo uma resposta negativa]] precisa ser registrada e documentada.`
+});
+
 /* ---------------- 9. TRANSPARÊNCIA ---------------- */
 C({ id:'9.1', sec:9, nome:'Uma estratégia prática', fundo:{ slot:'V09_arquivo', veu:.85 },
   html: `
@@ -582,11 +713,11 @@ C({ id:'11.1', sec:11, nome:'Trajetória', fundo:'estrelas',
   <div class="abs bio" style="${P(260, 170, 1400, 740)}">
     <div class="bio-foto">${midia('F_alexandre', 'cobre')}</div>
     <div class="bio-txt"><div class="kick-ouro">Palestrante</div><div class="tit-l">Alexandre Lauzid</div>
-      <ul data-s="0" data-cascata><li>Pesquisador de fenômenos aéreos anômalos, óvnis e UAPs desde a década de 1970</li>
+      <ul data-s="0" data-cascata><li>Pesquisador de Fenômenos Anômalos Não Identificados (FANI/UAP) desde a década de 1970</li>
       <li>Presidente da Braufonet — Rede Brasileira de Ufologia</li><li>Membro da Comissão Brasileira de Ufólogos — CBU</li>
       <li>Organizador de mais de 15 eventos dedicados à ufologia</li></ul></div></div>`,
   roteiro: `[[Para finalizar, gostaria de deixar registrado um pouco da minha trajetória.]]
-Sou pesquisador de fenômenos aéreos anômalos, óvnis e UAPs desde a década de 1970.
+Sou pesquisador de Fenômenos Anômalos Não Identificados (FANI/UAP) desde a década de 1970.
 Sou presidente da Rede Brasileira de Ufologia, a Braufonet, membro da Comissão Brasileira de Ufólogos – CBU e organizador de mais de 15 eventos dedicados à ufologia.
 Ao longo dessa trajetória, tenho procurado incentivar a pesquisa, a troca de informações e a valorização da história ufológica brasileira.
 Acredito que o futuro da ufologia depende da nossa capacidade de trabalhar com seriedade, responsabilidade e espírito de colaboração.`
@@ -624,7 +755,7 @@ CENAS.forEach((c, ci) => {
   for (let s = 0; s < c.nPassos; s++) PASSOS_LIN.push({ c: ci, s, txt: c.marcas[s] });
 });
 
-const SECOES = { 1:'Abertura', 2:'Contexto', 3:'Amostra', 4:'Operação Prato', 5:'Mapa dos casos', 6:'Pesquisa de campo', 7:'Método', 8:'Arquivos', 9:'Transparência', 10:'Conclusão', 11:'Encerramento' };
+const SECOES = { 1:'Abertura', 2:'Contexto', 3:'Mapa do Brasil', 4:'Operação Prato', 5:'Amostra e mapa dos casos', 6:'Pesquisa de campo', 7:'Método', 8:'Arquivos', 9:'Transparência', 10:'Conclusão', 11:'Encerramento' };
 
 window.APRES = { CENAS, PASSOS: PASSOS_LIN, SECOES, CASOS, ESTAGIOS, NORTE, NORDESTE, UFNOME };
 })();

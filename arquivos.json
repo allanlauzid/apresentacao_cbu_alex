@@ -1,7 +1,7 @@
 {
- "versao": "27ecfde93a",
- "numero": "v1.36",
- "data": "2026-12-03T11:40",
+ "versao": "bdb90829e7",
+ "numero": "v1.68",
+ "data": "2026-12-03T21:40",
  "arquivos": [
   {
    "url": "apresentador.html",
@@ -10,8 +10,8 @@
   },
   {
    "url": "assets/estilo.css",
-   "tam": 69692,
-   "h": "737a4453ee07"
+   "tam": 79905,
+   "h": "db17241502d4"
   },
   {
    "url": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
@@ -95,18 +95,18 @@
   },
   {
    "url": "index.html",
-   "tam": 12394,
-   "h": "f2cf89ddcbe9"
+   "tam": 14500,
+   "h": "a537e6ec7390"
   },
   {
    "url": "js/apresentador.js",
-   "tam": 19477,
-   "h": "d3c1435a1665"
+   "tam": 19823,
+   "h": "bbcef893bde5"
   },
   {
    "url": "js/conteudo.js",
-   "tam": 57627,
-   "h": "462c0b47b6eb"
+   "tam": 76184,
+   "h": "76683407514b"
   },
   {
    "url": "js/mapa.js",
@@ -115,23 +115,43 @@
   },
   {
    "url": "js/midias.js",
-   "tam": 6992,
-   "h": "35cafb70661a"
+   "tam": 11848,
+   "h": "5fa4ecdcb483"
   },
   {
    "url": "js/motor.js",
-   "tam": 98746,
-   "h": "9e33e8fcb98d"
+   "tam": 107289,
+   "h": "ba08e5de89ac"
   },
   {
    "url": "js/versao.js",
    "tam": 63,
-   "h": "1a96e7c3e2e2"
+   "h": "e9a5498c5c81"
   },
   {
    "url": "manifest.webmanifest",
    "tam": 708,
    "h": "cda894f839c5"
+  },
+  {
+   "url": "midia/C01_jornal_1.webp",
+   "tam": 51058,
+   "h": "4e984f776f74"
+  },
+  {
+   "url": "midia/C01_jornal_2.webp",
+   "tam": 236046,
+   "h": "3e35ef7c60e9"
+  },
+  {
+   "url": "midia/C01_jornal_3.webp",
+   "tam": 236046,
+   "h": "cc83eeac3629"
+  },
+  {
+   "url": "midia/C01_jornal_4.webp",
+   "tam": 290102,
+   "h": "8657fc68251a"
   },
   {
    "url": "midia/C01_operacao_prato.jpg",
@@ -149,14 +169,14 @@
    "h": "19f94a2d96d0"
   },
   {
-   "url": "midia/C02_newton_visita.jpg",
-   "tam": 243905,
-   "h": "a547b050567c"
+   "url": "midia/C02_newton_visita.webp",
+   "tam": 57070,
+   "h": "edf797d9d738"
   },
   {
-   "url": "midia/C03_barras.jpg",
-   "tam": 172105,
-   "h": "166263399082"
+   "url": "midia/C03_barras.mp4",
+   "tam": 1766960,
+   "h": "133e2ec880b6"
   },
   {
    "url": "midia/C04_quixada.jpg",
@@ -164,9 +184,29 @@
    "h": "195f2d0caa26"
   },
   {
-   "url": "midia/C05_guarabira.jpg",
-   "tam": 190934,
-   "h": "ab3a9aa37aa6"
+   "url": "midia/C04_quixada_02.webp",
+   "tam": 245988,
+   "h": "ae6c985c927a"
+  },
+  {
+   "url": "midia/C05_guarabira.mp4",
+   "tam": 4811249,
+   "h": "0efd6b89d35a"
+  },
+  {
+   "url": "midia/C06_garanhuns_01.webp",
+   "tam": 165764,
+   "h": "a0e37314272a"
+  },
+  {
+   "url": "midia/C06_garanhuns_02.webp",
+   "tam": 100666,
+   "h": "d11856138251"
+  },
+  {
+   "url": "midia/C06_garanhuns_03.webp",
+   "tam": 520082,
+   "h": "42bf02cacc1b"
   },
   {
    "url": "midia/C07_catimbau_2024.mp4",
@@ -177,6 +217,71 @@
    "url": "midia/C08_arcoverde_01.mp4",
    "tam": 1158131,
    "h": "68c602a8905b"
+  },
+  {
+   "url": "midia/C08_arcoverde_02.jpg",
+   "tam": 4218,
+   "h": "1c981c790918"
+  },
+  {
+   "url": "midia/C08_arcoverde_02.m4a",
+   "tam": 196017,
+   "h": "9a64b0319acc"
+  },
+  {
+   "url": "midia/C08_arcoverde_03.jpg",
+   "tam": 8682,
+   "h": "89145dbf236b"
+  },
+  {
+   "url": "midia/C08_arcoverde_03.m4a",
+   "tam": 147714,
+   "h": "344d40d7dc9f"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_01.webp",
+   "tam": 294632,
+   "h": "63cbb9035597"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_02.mp4",
+   "tam": 3482853,
+   "h": "08805065ddac"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_02_analise.webp",
+   "tam": 310780,
+   "h": "0e8fbae9d453"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_03.webp",
+   "tam": 135112,
+   "h": "479ad6887823"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_04.mp4",
+   "tam": 8489623,
+   "h": "35cabdc962a7"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_04_analise.webp",
+   "tam": 106498,
+   "h": "19d29fafa00a"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_05.mp4",
+   "tam": 13135966,
+   "h": "f6e2b4e42d06"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_05_analise.webp",
+   "tam": 109784,
+   "h": "b9b2db692699"
+  },
+  {
+   "url": "midia/C09_catimbau_2026_05_quadro.webp",
+   "tam": 109784,
+   "h": "b9b2db692699"
   },
   {
    "url": "midia/C10_olinda_01.mp4",
@@ -199,9 +304,39 @@
    "h": "bceb01984046"
   },
   {
+   "url": "midia/C12_feira_materia.webp",
+   "tam": 1057020,
+   "h": "b314152ea445"
+  },
+  {
+   "url": "midia/C13_chapada_video.mp4",
+   "tam": 6009223,
+   "h": "9dcf7805d2ce"
+  },
+  {
+   "url": "midia/C13_chapada_video_02.mp4",
+   "tam": 15173644,
+   "h": "6e23a5806425"
+  },
+  {
    "url": "midia/C13_igatu.mp4",
    "tam": 223004,
    "h": "ba05972e31c9"
+  },
+  {
+   "url": "midia/C13_chiquinho.mp4",
+   "tam": 7637745,
+   "h": "2b8ce2632808"
+  },
+  {
+   "url": "midia/C13_igatu_02.mp4",
+   "tam": 4853320,
+   "h": "9212792accbe"
+  },
+  {
+   "url": "midia/C13_igatu_capa.webp",
+   "tam": 44396,
+   "h": "dca39ecf82f6"
   },
   {
    "url": "midia/F_alexandre.webp",
@@ -209,9 +344,69 @@
    "h": "2fddb574705d"
   },
   {
+   "url": "midia/F_campo_chapada.webp",
+   "tam": 1973208,
+   "h": "bb3d4f51aa65"
+  },
+  {
+   "url": "midia/F_campo_colares.jpg",
+   "tam": 243905,
+   "h": "a547b050567c"
+  },
+  {
+   "url": "midia/F_campo_guarabira.webp",
+   "tam": 431496,
+   "h": "99f75c770ef0"
+  },
+  {
+   "url": "midia/F_campo_guarabira_estatua.webp",
+   "tam": 428946,
+   "h": "dc22febe95ef"
+  },
+  {
+   "url": "midia/F_campo_igatu_vila.webp",
+   "tam": 201194,
+   "h": "ea496fc9b044"
+  },
+  {
+   "url": "midia/F_chapada_2.webp",
+   "tam": 934612,
+   "h": "e06b1b7b2607"
+  },
+  {
+   "url": "midia/F_chapada_3.webp",
+   "tam": 981296,
+   "h": "c08417778a5e"
+  },
+  {
+   "url": "midia/F_chapada_4.webp",
+   "tam": 2115738,
+   "h": "e3bfb6e17e6b"
+  },
+  {
+   "url": "midia/F_comdabra_capa.webp",
+   "tam": 100794,
+   "h": "abd043343d58"
+  },
+  {
+   "url": "midia/F_comdabra_estados.webp",
+   "tam": 61300,
+   "h": "c4e6f94fde7d"
+  },
+  {
    "url": "midia/F_contato_qr.png",
    "tam": 100038,
    "h": "5e3c86a79752"
+  },
+  {
+   "url": "midia/F_guarabira_1.webp",
+   "tam": 431496,
+   "h": "99f75c770ef0"
+  },
+  {
+   "url": "midia/F_guarabira_2.webp",
+   "tam": 578036,
+   "h": "975cdfa6e13f"
   },
   {
    "url": "midia/F_logo_braufonet.png",
@@ -232,6 +427,31 @@
    "url": "midia/F_prato_docs_03.jpg",
    "tam": 178876,
    "h": "c2ca2143633d"
+  },
+  {
+   "url": "midia/T_ref_colares.webp",
+   "tam": 142074,
+   "h": "ef7cdcc0c09b"
+  },
+  {
+   "url": "midia/T_ref_feira.webp",
+   "tam": 681538,
+   "h": "6d6ebb905bdf"
+  },
+  {
+   "url": "midia/T_ref_guarabira.webp",
+   "tam": 379654,
+   "h": "99cec7b0a218"
+  },
+  {
+   "url": "midia/T_ref_olinda.webp",
+   "tam": 291934,
+   "h": "c466b4d57750"
+  },
+  {
+   "url": "midia/T_ref_quixada.webp",
+   "tam": 191396,
+   "h": "71982d82742a"
   },
   {
    "url": "midia/V01_memoria_pessoa.mp4",

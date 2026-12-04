@@ -35,6 +35,7 @@ button{font:inherit;cursor:pointer}
 /* ---------- mapa ---------- */
 #mapa{position:absolute;inset:0;width:1920px;height:1080px;opacity:0;transition:opacity 1s}
 #mapa.vis{opacity:1}
+#mapa.vis.fraco{opacity:.55}
 #mapa path.uf{fill:#0d182b;stroke:rgba(185,151,78,.55);stroke-width:1.2;vector-effect:non-scaling-stroke;transition:fill 1s,opacity 1s,stroke 1s}
 #mapa path.uf.apag{opacity:.28}
 #mapa path.uf.prata{fill:#3a4558;stroke:var(--prata)}
@@ -547,13 +548,15 @@ body.com-zoom #mapa-inteiro{display:block}
 .painel-midia.on > .item-painel.vis{pointer-events:auto;cursor:pointer}
 .vctl{position:absolute;inset:0;z-index:6;pointer-events:none}
 .vctl button{position:absolute;pointer-events:auto;font-family:Oswald;color:#fff;background:rgba(0,8,22,.72);border:1.5px solid rgba(226,198,127,.8);
-  border-radius:40px;cursor:pointer;opacity:0;transition:opacity .35s,background .2s;display:flex;align-items:center;gap:8px;letter-spacing:.04em}
-.vctl button:hover{background:rgba(36,54,92,.95)}
-.vctl .vc-menos,.vctl .vc-mais{top:50%;transform:translateY(-50%);font-size:34px;padding:10px 20px}
+  border-radius:40px;cursor:pointer;opacity:.28;transition:opacity .25s,background .2s;display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.vctl button:hover{background:rgba(36,54,92,.95);opacity:1}
+.vctl svg{width:56px;height:32px;fill:#fff;display:block}
+.vctl .vc-menos,.vctl .vc-mais{top:50%;transform:translateY(-50%);font-size:34px;padding:14px 26px}
 .vctl .vc-menos{left:22px}.vctl .vc-mais{right:22px}
 .vctl button b{font-size:20px;font-weight:500}
 .vctl .vc-ini{right:18px;top:16px;font-size:18px;padding:8px 18px;text-transform:uppercase}
-.item-painel.ctl-on .vctl button,.item-painel.pausado .vctl button{opacity:1}
+.item-painel.ctl-on .vctl button,.item-painel.pausado .vctl button{opacity:.28}
+.item-painel .vctl button:hover{opacity:1}
 .vc-flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Oswald;font-size:64px;color:#fff;background:rgba(0,8,22,.6);
   border-radius:60px;padding:14px 34px;opacity:0;pointer-events:none}
 .vc-flash.on{animation:vcflash 1s ease-out}
@@ -850,3 +853,125 @@ body.so-apres #vplay{bottom:22px}
 #aviso-barra code{display:block;margin-top:8px;padding:6px 8px;background:#000819;border-radius:6px;font-family:Plex,monospace;font-size:12px;color:#bcd2ff;word-break:break-all;user-select:all}
 #barra #grp-video .azul{white-space:nowrap;padding:8px 12px}
 #barra #gv-nome{flex:0 0 auto;max-width:300px}
+
+/* ícones da barra de baixo (SVG, herdam a cor do botão) */
+#barra button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
+#barra .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block;pointer-events:none}
+#barra .ic.mini{width:14px;height:14px;opacity:.8}
+#barra #barra-ocultar{display:flex;align-items:center;justify-content:center}
+#barra #barra-ocultar .ic{width:26px;height:26px}
+#barra [data-cmd=tela] .ic-sai,#barra [data-cmd=tela].em-tela .ic-entra{display:none}
+#barra [data-cmd=tela].em-tela .ic-sai{display:block}
+#barra [data-cmd=mudo] .ic-mudo,#barra [data-cmd=mudo].mudo .ic-som{display:none}
+#barra [data-cmd=mudo].mudo .ic-mudo{display:block}
+#barra button[data-cmd=mudo].mudo{color:#F0A35E}
+#barra #grp-video .azul{padding:8px 10px}
+
+/* documentos oficiais (acervo da Aeronáutica) */
+.doc-quadro{overflow:hidden;background:#111;border:2px solid rgba(185,151,78,.75);box-shadow:0 30px 80px rgba(0,0,0,.85)}
+.doc-quadro .midia{position:absolute;inset:0}
+.dest-linha{position:absolute;display:block;border:3px solid var(--ouro-cl);background:rgba(255,225,74,.16);box-shadow:0 0 28px rgba(255,225,74,.55);border-radius:3px}
+.dest-linha.suave{border-color:rgba(255,225,74,.7);background:rgba(255,225,74,.08);box-shadow:none}
+.stat-bloco b{display:block;font-family:Oswald;font-weight:600;font-size:150px;line-height:1;color:var(--ouro-cl);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.stat-bloco span{display:block;font-family:Oswald;font-weight:500;font-size:44px;text-transform:uppercase;margin-top:6px}
+.stat-bloco i{display:block;font-style:normal;font-size:30px;line-height:1.3;color:#d6dbe5;margin-top:10px}
+.doc-ficha{padding:26px 32px;border-left:4px solid var(--ouro);background:rgba(10,19,33,.82)}
+.doc-ficha b{display:block;font-family:Plex;font-weight:400;font-size:26px;letter-spacing:.06em;color:var(--ouro-cl);margin-bottom:10px}
+.doc-ficha span{display:block;font-size:34px;line-height:1.3}
+.doc-ficha span.peq{font-size:26px;color:#d6dbe5;margin-top:12px}
+.dossie{padding:34px 36px;border:1.5px solid rgba(185,151,78,.6);background:linear-gradient(180deg,rgba(17,29,50,.93),rgba(10,19,33,.93));border-radius:6px}
+.dossie b{display:block;font-family:Plex;font-weight:400;font-size:26px;letter-spacing:.06em;color:var(--ouro)}
+.dossie .d-ano{font-family:Oswald;font-weight:600;font-size:76px;line-height:1.05;text-transform:uppercase;color:var(--ouro-cl);margin:14px 0 4px}
+.dossie .d-loc{font-family:Oswald;font-weight:500;font-size:42px;line-height:1.15;text-transform:uppercase;margin:6px 0 16px}
+.dossie .d-txt{font-size:30px;line-height:1.35;color:#d6dbe5}
+.dossie.fonte b{font-family:Oswald;font-weight:600;font-size:60px;letter-spacing:0;text-transform:uppercase;color:var(--ouro-cl);margin-bottom:12px}
+.dossie.fonte .d-loc{font-size:36px}
+.doc-quadro .credito{display:none}
+.cred-doc{font-family:Plex;font-size:18px;color:rgba(255,255,255,.7);text-align:right}
+.nota-sian{padding:18px 26px;border-left:4px solid var(--ouro);background:rgba(10,19,33,.8);font-family:Plex;font-size:24px;letter-spacing:.04em;color:var(--ouro-cl)}
+.nota-sian b{font-weight:500}
+.nota-sian span{display:block;font-family:Inter,sans-serif;letter-spacing:0;font-size:30px;line-height:1.3;color:#fff;margin-top:8px}
+
+/* colagem de recortes de jornal (um por clique) */
+.item-painel.colagem{background:none;pointer-events:none!important}
+.colagem .jn{position:absolute;display:block;object-fit:cover;border:5px solid #f1e8d2;box-shadow:0 22px 60px rgba(0,0,0,.75);opacity:0;transform:translateY(40px) scale(.9) rotate(var(--r,0deg));transition:opacity .55s var(--ease),transform .7s var(--ease)}
+.colagem .jn.on{opacity:1;transform:rotate(var(--r,0deg))}
+
+.painel-midia.so-jornais{background:transparent!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none!important}
+
+/* foto com dados da câmera + player de áudio (Arcoverde) */
+.painel-midia.cheia.com-info > .item-painel.vis{inset:0 0 260px 0!important;height:auto!important}
+.cx-info,.cx-audio{position:absolute;bottom:34px;height:196px;background:rgba(7,13,26,.92);border:2px solid var(--ouro);border-radius:6px;color:#e8ecf4;opacity:0;pointer-events:none;transition:opacity .45s;z-index:35}
+.cx-info.on,.cx-audio.on{opacity:1}
+.cx-info{left:70px;width:1010px;padding:14px 26px;display:grid;grid-template-columns:auto auto;column-gap:30px;justify-content:start;align-content:center}
+.cx-info b{grid-column:1/3;font-family:Oswald;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:24px;color:var(--ouro-cl);margin-bottom:6px}
+.cx-info div{font-family:Plex;font-size:22px;line-height:1.42;white-space:nowrap}.cx-info span{color:var(--suave);margin-right:12px}.cx-info span::after{content:':'}
+.cx-audio{left:1110px;width:740px;display:flex;align-items:center;gap:26px;padding:0 30px}
+.cx-audio.on{pointer-events:auto;cursor:pointer}
+.ca-btn{width:84px;height:84px;border-radius:50%;border:2px solid var(--ouro);background:rgba(185,151,78,.18);color:var(--ouro-cl);font-size:34px;flex:none}
+.ca-meio{flex:1}.ca-meio b{display:block;font-family:Oswald;font-weight:500;letter-spacing:.06em;font-size:26px;margin-bottom:18px}
+.ca-barra{height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}.ca-barra i{display:block;height:100%;width:0;background:var(--ouro-cl)}
+.ca-t{font-family:Plex;font-size:24px;color:var(--suave);flex:none;min-width:130px;text-align:right}
+.foto-cx{border:3px solid var(--ouro);box-shadow:0 24px 60px rgba(0,0,0,.8);overflow:hidden;background:#000}
+.foto-cx .midia{position:absolute;inset:0}
+.foto-cx .midia .credito{left:12px;bottom:10px}
+
+.brasil-fundo{opacity:.55}
+.brasil-fundo path{fill:#0d182b;stroke:rgba(185,151,78,.3);stroke-width:1;vector-effect:non-scaling-stroke}
+.brasil-fundo path.r{fill:#4a3d22;stroke:var(--ouro);stroke-width:1.4}
+
+/* entrada suave (igual à dos recortes de jornal): sobe e cresce enquanto aparece */
+.painel-midia > .item-painel.entra-suave{transform:translateY(40px) scale(.9);transition:opacity .55s var(--ease),transform .7s var(--ease)}
+.painel-midia > .item-painel.entra-suave.vis{transform:none}
+
+/* matéria: ilustrações (moldura) e explicações nas etiquetas */
+.g-verde i,.mt-legenda .g-verde::before{background:rgba(110,215,130,.65)}
+.mt-legenda .g-roxo::before{background:#8e5bd0}
+.g-verde .mt-tag{border-color:#2fa84f}.g-roxo .mt-tag{border-color:#8e5bd0}
+.mt-tag p{margin:8px 0 0;font-size:23px;line-height:1.3}
+.mt-grifo.mt-ilu i{mix-blend-mode:normal;background:none;border:6px solid #8e5bd0}
+
+/* pesquisa de campo: desfoca a tela toda por trás das fotos */
+.foto-blur{backdrop-filter:blur(18px) brightness(.6);-webkit-backdrop-filter:blur(18px) brightness(.6)}
+.foto-blur[data-s]:not(.on){transform:none}
+
+/* pesquisa de campo: mapa grande, sem caixa */
+.mm-campo{filter:drop-shadow(0 14px 34px rgba(0,0,0,.75))}
+.mm-campo .minimapa path{fill:rgba(19,33,58,.88);stroke:rgba(224,196,128,.85);stroke-width:1.2}
+.mm-campo .minimapa path.r{fill:#a8873f;stroke:var(--ouro-cl)}
+
+/* cartões de bloco, etiqueta fixa e transição suave (Catimbau 2026) */
+.cx-fade,.cx-tag,.cx-cartao{position:absolute;pointer-events:none;opacity:0}
+.cx-fade{inset:0;z-index:7;background:#000}
+.cx-fade.on{animation:cxfade .7s ease-out}
+@keyframes cxfade{from{opacity:1}to{opacity:0}}
+.cx-tag{right:28px;top:24px;z-index:8;font-family:Oswald;font-size:30px;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:rgba(0,8,22,.82);border:1.5px solid var(--ouro);padding:8px 18px}
+.cx-tag.on{opacity:1}
+.cx-cartao{inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px;background:#030a18;font-family:Oswald;font-weight:600;font-size:76px;text-transform:uppercase;color:var(--ouro-cl);transition:opacity .45s}
+.cx-cartao.on{opacity:1}
+
+/* opção escolhida pelo teclado */
+.pp-op:focus{outline:3px solid var(--ouro-cl);outline-offset:4px;border-color:var(--ouro);background:rgba(27,42,72,.9)}
+
+/* botão de tela cheia: só no primeiro e no último slide (e na tela de espera) */
+#fs-slide{position:fixed;left:18px;bottom:18px;z-index:61;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(185,151,78,.45);background:rgba(0,8,25,.45);color:var(--ouro-cl);opacity:0;visibility:hidden;transition:opacity .35s ease,background .25s}
+body.primeiro-slide #fs-slide,body.ultimo-slide #fs-slide,body.esperando #fs-slide{opacity:.75;visibility:visible}
+body #fs-slide:hover{opacity:1;background:rgba(185,151,78,.18)}
+
+/* ---------- créditos finais (mesmo fundo do "Muito obrigado") ---------- */
+body.creditos #cenas{opacity:0 !important;pointer-events:none}
+body.creditos #cenas *{pointer-events:none !important}
+body.creditos #fs-slide{opacity:0;visibility:hidden}
+#creditos{position:absolute;inset:0;z-index:40;pointer-events:none;text-align:center}
+.cr-janela{position:absolute;inset:0;overflow:hidden;transition:opacity 1.6s;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+.cr-rolo{position:absolute;left:0;right:0;top:0;transform:translateY(1080px);font-family:Inter,system-ui,sans-serif;text-shadow:0 2px 14px rgba(0,4,14,.9)}
+.cr-t,.cr-h,.cr-f{font-family:Oswald;font-weight:600;color:var(--ouro-cl);letter-spacing:.06em}
+.cr-t{font-size:96px;line-height:1.4}
+.cr-h{font-size:50px;margin-top:96px;line-height:1.8}
+.cr-n{font-size:62px;line-height:1.4;color:#eef1f6}
+.cr-s{font-size:40px;line-height:1.7;color:#9aa6ba}
+.cr-i{font-size:46px;font-style:italic;line-height:2;color:#eef1f6}
+.cr-f{font-size:100px;margin-top:380px;line-height:1.4}
+#creditos .cr-logo{position:absolute;left:50%;top:50%;width:500px;height:500px;margin:-250px 0 0 -250px;opacity:0;transition:opacity 1.6s .4s;filter:drop-shadow(0 0 60px rgba(226,198,127,.18))}
+#creditos.na-logo .cr-janela{opacity:0}
+#creditos.na-logo .cr-logo{opacity:1}

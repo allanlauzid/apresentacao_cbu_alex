@@ -130,6 +130,7 @@ function aplicaMapa(ms, instant) {
   if (!ms) { mapaSvg.classList.remove('vis'); return; }
   const entrando = !mapaSvg.classList.contains('vis');
   mapaSvg.classList.add('vis');
+  mapaSvg.classList.toggle('fraco', !!ms.fraco);
   const reg = ms.regiao || [], pr = ms.prata || [], re = ms.realce || [];
   for (const uf in pathUF) {
     const cl = pathUF[uf].classList;
@@ -392,12 +393,13 @@ window.__midiaIdx = midiaIdx;
 const ETAPAS_AN = ['ficha', 'painel', 'cheia', 'pausa', 'zoom', 'setas', 'conclui', 'painel2'];
 function analise(el, etapa, cfg) {
   const pm = el.closest('.painel-midia'); if (!pm) return;
-  let lay = pm.querySelector('.analise');
+  let lay = el._lay;   // cada vídeo com análise tem a sua própria camada (a imagem ampliada é a do próprio vídeo)
   if (!lay) {
     lay = document.createElement('div'); lay.className = 'analise';
     lay.innerHTML = `<div class="an-zoom"><img src="${cfg.still}" alt=""></div><svg class="an-setas" viewBox="0 0 ${W} ${H}"></svg>`;
-    pm.appendChild(lay);
+    pm.appendChild(lay); el._lay = lay;
   }
+  pm.querySelectorAll('.analise').forEach(o => { if (o !== lay) o.classList.remove('on'); });
   const ant = el._etapa || 'ficha'; el._etapa = etapa;
   const veioDeAntes = ETAPAS_AN.indexOf(ant) < ETAPAS_AN.indexOf(etapa);
   el._modo = ['pausa', 'zoom', 'setas', 'conclui'].includes(etapa) ? etapa : null;
@@ -405,7 +407,7 @@ function analise(el, etapa, cfg) {
   // geometria do quadro dentro da tela cheia (vídeo inteiro na altura, centralizado)
   const [vw, vh] = cfg.dim, esc = H / vh, ox = (W - vw * esc) / 2;
   const ms = cfg.marcas.map(m => [ox + m[0] * esc, m[1] * esc]);
-  const C = [(ms[0][0] + ms[1][0]) / 2, (ms[0][1] + ms[1][1]) / 2], k = cfg.zoom || 3;
+  const C = ms.length > 1 ? [(ms[0][0] + ms[1][0]) / 2, (ms[0][1] + ms[1][1]) / 2] : ms[0].slice(), k = cfg.zoom || 3;   // 1 marca: o zoom centra nela
   const z = lay.querySelector('.an-zoom');
   z.style.transformOrigin = `${C[0]}px ${C[1]}px`;
   z.style.transform = (etapa === 'zoom' || etapa === 'setas') ? `translate(${W / 2 - C[0]}px,${H / 2 - C[1]}px) scale(${k})` : 'none';
@@ -417,6 +419,7 @@ function analise(el, etapa, cfg) {
     ms.forEach((m, i) => {
       const p = [W / 2 + k * (m[0] - C[0]), H / 2 + k * (m[1] - C[1])];
       let u = [p[0] - W / 2, p[1] - H / 2]; const n = Math.hypot(u[0], u[1]) || 1; u = [u[0] / n, u[1] / n];
+      if (cfg.dir != null) { const a = cfg.dir * Math.PI / 180; u = [Math.cos(a), Math.sin(a)]; }   // direção de onde a seta vem (graus; 0 = da direita, 90 = de baixo)
       const tip = [p[0] + u[0] * 30, p[1] + u[1] * 30], tail = [p[0] + u[0] * 260, p[1] + u[1] * 260];
       const base = [tip[0] + u[0] * 44, tip[1] + u[1] * 44], q = [-u[1], u[0]];
       const head = `${tip[0]},${tip[1]} ${base[0] + q[0] * 26},${base[1] + q[1] * 26} ${base[0] - q[0] * 26},${base[1] - q[1] * 26}`;
@@ -464,10 +467,33 @@ function foco(el, on, cfg) {
   else el._aoCarregar = aplica;
 }
 window.__foco = foco;
+/* PLAYER DE ÁUDIO DAS FOTOS (Arcoverde): aparece no clique e já toca; só toca na janela de projeção */
+const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+window.__audioFoto = (box, on) => {
+  const au = box.querySelector('audio'), btn = box.querySelector('.ca-btn'), barra = box.querySelector('.ca-barra i'), tt = box.querySelector('.ca-t');
+  if (!box._ok) {
+    box._ok = true;
+    const atual = () => { barra.style.width = (au.duration ? 100 * au.currentTime / au.duration : 0) + '%'; tt.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); btn.textContent = au.paused ? '▶' : '❚❚'; };
+    ['timeupdate', 'play', 'pause', 'loadedmetadata', 'ended'].forEach(ev => au.addEventListener(ev, atual));
+    box.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.ca-barra') && au.duration) { const r = e.target.closest('.ca-barra').getBoundingClientRect(); au.currentTime = au.duration * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); } else if (au.paused) au.play().catch(() => {}); else au.pause(); });
+    atual();
+  }
+  if (on) { if (!MINI) { try { au.currentTime = 0; } catch (e) {} au.muted = mudo; au.play().catch(() => {}); } }
+  else { au.pause(); }
+};
+/* segurança: nenhum áudio de foto toca fora da cena ativa */
+setInterval(() => document.querySelectorAll('.cx-audio audio').forEach(a => { if (!a.paused && !a.closest('.cena.ativa')) a.pause(); }), 300);
+
+/* vídeo que começa parado: segura no painel pequeno e toca ao avançar (ou ao clicar nele) */
+window.__seguraVideo = (el, segura) => {
+  const v = el._video; if (!v) return;
+  if (segura && !el._seguraIni) { el._seguraIni = true; el._pausado = true; v.pause(); el.classList.add('pausado'); }
+  else if (!segura && el._seguraIni) { el._seguraIni = false; el._pausado = false; el.classList.remove('pausado'); v.muted = !(somLiberado && !mudo && el._som); v.play().catch(() => {}); }
+};
 
 /* CONTROLES DOS VÍDEOS: clicar no vídeo pausa/continua; botões de voltar/avançar 5 s e de recomeçar */
-const VCTL = `<div class="vctl"><button class="vc-menos" data-vc="-5" title="Voltar 5 segundos">⟲<b>5 s</b></button>
-  <button class="vc-mais" data-vc="5" title="Avançar 5 segundos"><b>5 s</b>⟳</button>
+const VCTL = `<div class="vctl"><button class="vc-menos" data-vc="-5" title="Voltar 5 segundos" aria-label="Voltar 5 segundos"><svg viewBox="0 0 48 28"><path d="M22 2L3 14l19 12zM45 2L26 14l19 12z"/></svg></button>
+  <button class="vc-mais" data-vc="5" title="Avançar 5 segundos" aria-label="Avançar 5 segundos"><svg viewBox="0 0 48 28"><path d="M26 2l19 12-19 12zM3 2l19 12L3 26z"/></svg></button>
   <button class="vc-ini" data-vc="ini" title="Recomeçar o vídeo do início">⏮ do início</button><div class="vc-flash"></div></div>`;
 function emAnalise(el) { return ['pausa', 'zoom', 'setas'].includes(el._modo); }
 function flashVideo(el, txt) {
@@ -666,7 +692,7 @@ function atualizaMidias() {
       const vis = ativa && visivel(el, r);
       if (vis && el._modo) { el._vis = true; return; }
       if (vis) {
-        if (!el._vis) { el._pausado = false; el.classList.remove('pausado'); if (el._som) { try { v.currentTime = 0; } catch (e) {} } }
+        if (!el._vis) { el._pausado = !!el._seguraIni; el.classList.toggle('pausado', !!el._pausado); if (el._som) { try { v.currentTime = 0; } catch (e) {} } }
         v.preload = 'auto'; v.muted = !(somLiberado && !mudo && el._som);
         if (el._pausado) v.pause(); else v.play().catch(() => {});
       } else { v.pause(); v.muted = true; if (prox) v.preload = 'auto'; }
@@ -773,25 +799,64 @@ function mostra(c, s, opt = {}) {
   aplicaMapa(cena.mapa ? cena.mapa(s) : null, opt.instant);
   atualizaMidias(); atualizaUI(); enviaEstado();
 }
-function irPara(i) { saidaN = 0; seloFecha(); pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
-/* depois do último slide, só o 5º clique tira a apresentação da tela cheia (evita sair sem querer) */
-const CLIQUES_SAIDA = 5;
+function irPara(i) { saidaN = 0; creditosFecha(); seloFecha(); pos = Math.max(0, Math.min(N - 1, i)); explorando = false; const p = PASSOS[pos]; mostra(p.c, p.s); }
+/* depois do último slide: o 3º clique abre o selo, o 4º começa os créditos; durante os créditos, só o 5º clique
+   tira da tela cheia (evita sair sem querer); com os créditos terminados (logo da CBU), o próximo clique fecha */
+const CLIQUES_SAIDA = 5, CLIQUE_CREDITOS = 4;
 let saidaN = 0;
 function proximo() {
   if (!iniciado) return comecar(); if (explorando) return irPara(pos);
   if (pos < N - 1) return irPara(pos + 1);
+  if (creditos) return cliqueCreditos();
   saidaN++;
+  if (saidaN >= CLIQUE_CREDITOS) return creditosAbre();
   if (saidaN >= 3) seloAbre();   /* do 3º clique de saída em diante: o selo da Kupim Digital abre e fica aberto */
-  if (saidaN >= CLIQUES_SAIDA) { saidaN = 0; saiTelaCheia(); }
   enviaEstado();
 }
 /* selo Kupim Digital: aberto à força até o mouse passar por cima (ou, no celular, até tocar nele) */
+const CREDITOS = [['t', 'AGRADECIMENTOS'],
+  ['h', 'EQUIPE BRAUFONET'], ['s', '@BRAUFONET'], ['n', 'Ana Paula Lauzid'], ['n', 'Jairo Nunes'], ['n', 'José Wanderley'], ['n', 'Jailson Mota'], ['n', 'Water Veríssimo'],
+  ['h', 'TESTEMUNHAS E COLABORADORES'], ['n', 'Newton Cardoso'], ['s', 'Colares, Pará'], ['n', 'Prof. Marlon Tenório'], ['s', 'astrônomo'], ['n', 'Chiquinho de Igatu'], ['s', 'guia turístico, Bahia'],
+  ['h', 'APOIO'], ['n', 'Edison Boaventura Jr.'], ['s', 'canal Enigmas e Mistérios'], ['n', 'Viagens da Ana'], ['s', '@viagensdaana'],
+  ['h', 'MINHA FAMÍLIA'], ['n', 'Ana Paula Lauzid'], ['n', 'Allan Lauzid'], ['n', 'Adrian Lauzid'], ['n', 'Ana Luiza Lauzid'], ['i', '…e os gatos, Nino e Milkway'],
+  ['h', 'SITE DA APRESENTAÇÃO'], ['n', 'Kupim Digital'], ['s', 'kupimdigital.com.br'],
+  ['f', 'OBRIGADO!']];
+let creditos = null;   /* { el, anim, t, fim: já está na logo, cliques } */
+function creditosAbre() {
+  const el = document.createElement('div'); el.id = 'creditos';
+  el.innerHTML = '<div class="cr-janela"><div class="cr-rolo">' + CREDITOS.map(([k, v]) => `<div class="cr-${k}">${v}</div>`).join('') + '</div></div><img class="cr-logo" src="assets/logo_cbu.png" alt="CBU">';
+  palco.appendChild(el);
+  document.body.classList.add('creditos'); seloAbre();
+  const rolo = el.querySelector('.cr-rolo'), ultimo = rolo.lastElementChild;
+  const ate = 540 - (ultimo.offsetTop + ultimo.offsetHeight / 2);   /* termina com o OBRIGADO no meio da tela */
+  const c = creditos = { el, fim: false, cliques: 0, t: 0 };
+  c.anim = rolo.animate([{ transform: 'translateY(1080px)' }, { transform: `translateY(${ate}px)` }], { duration: (1080 - ate) / 75 * 1000, fill: 'forwards' });
+  c.anim.onfinish = () => { c.t = setTimeout(() => { c.fim = true; el.classList.add('na-logo'); enviaEstado(); }, 2500); };
+  enviaEstado();
+}
+function creditosFecha() {
+  if (!creditos) return;
+  clearTimeout(creditos.t); creditos.anim.cancel(); creditos.el.remove(); creditos = null;
+  document.body.classList.remove('creditos');
+}
+function cliqueCreditos() {
+  if (creditos.fim) return fechaApresentacao();
+  if (++creditos.cliques === CLIQUES_SAIDA) saiTelaCheia();
+  enviaEstado();
+}
+/* fecha o programa (.exe); no navegador, que pode recusar o fechamento, fica a tela preta */
+function fechaApresentacao() {
+  if (PROJ && window.opener && !window.opener.closed) try { window.opener.postMessage({ t: 'fechar' }, '*'); return; } catch (e) {}
+  if (projWin && !projWin.closed) projWin.close();
+  saiTelaCheia(); window.close();
+  setTimeout(() => { preto = true; atualizaUI(); }, 300);
+}
 function seloAbre() { const w = $('#kupim-badge-wrap'); if (w) { w.classList.add('is-open'); w.dataset.forcado = '1'; } }
 function seloFecha() { const w = $('#kupim-badge-wrap'); if (w) { w.classList.remove('is-open'); delete w.dataset.forcado; } }
 function saiTelaCheia() {
   if (document.fullscreenElement) { try { navigator.keyboard && navigator.keyboard.unlock(); } catch (e) {} document.exitFullscreen().catch(() => {}); }
 }
-function anterior() { if (!iniciado) return; if (explorando) return irPara(pos); if (pos > 0) irPara(pos - 1); }
+function anterior() { if (!iniciado) return; if (creditos) return irPara(N - 1); if (explorando) return irPara(pos); if (pos > 0) irPara(pos - 1); }
 /* qualquer pulo vira o novo ponto do roteiro: o próximo clique continua dali */
 function explorar(c, s) { const i = PASSOS.findIndex(p => p.c === c && p.s === s); if (i >= 0) irPara(i); }
 function adotar() { const i = PASSOS.findIndex(p => p.c === view.c && p.s === view.s); if (i >= 0) irPara(i); }
@@ -801,6 +866,7 @@ function abreCaso(id) { const ci = cenaDoCaso(id); if (ci >= 0) explorar(ci, Mat
 function atualizaUI() {
   document.body.classList.toggle('explorando', explorando);
   document.body.classList.toggle('ultimo-slide', iniciado && !explorando && pos === N - 1);
+  document.body.classList.toggle('primeiro-slide', iniciado && !explorando && pos === 0);
   const c = CENAS[view.c], cp = CENAS[PASSOS[pos].c];
   const t = $('#pilula-txt'); if (t) t.textContent = `Explorando ${c.id} · ${c.nome}  —  roteiro parado em ${cp.id}`;
   const b = $('#barra-pos'); if (b) b.textContent = `${pos + 1}/${N} · ${cp.id}`;
@@ -828,6 +894,7 @@ function montaVisao() {
 }
 montaVisao();
 function abreVisao() {
+  if (creditos) irPara(N - 1);
   const sa = CENAS[view.c].sec, sr = CENAS[PASSOS[pos].c].sec;
   visaoEl.querySelectorAll('.v-sec').forEach(g => g.classList.toggle('atual', +g.dataset.sec === sa));
   visaoEl.querySelectorAll('.v-dot').forEach(d => { d.classList.toggle('atual', +d.dataset.c === view.c); d.classList.toggle('roteiro', +d.dataset.c === PASSOS[pos].c && +d.dataset.c !== view.c); });
@@ -861,7 +928,7 @@ function comecar() {
   irPara(0);
 }
 function alternaPreto() { preto = !preto; atualizaUI(); enviaEstado(); }
-function alternaMudo() { mudo = !mudo; atualizaMidias(); enviaEstado(); const b = document.querySelector('[data-cmd=mudo]'); if (b) b.textContent = mudo ? 'Som: desligado' : 'Som'; }
+function alternaMudo() { mudo = !mudo; atualizaMidias(); enviaEstado(); const b = document.querySelector('[data-cmd=mudo]'); if (b) { b.classList.toggle('mudo', mudo); b.title = mudo ? 'Som desligado — clique para ligar (M)' : 'Som ligado — clique para silenciar (M)'; b.setAttribute('aria-label', mudo ? 'Som desligado' : 'Som'); } }
 function alternaAjuda(f) { $('#ajuda').classList.toggle('oculta', f === false ? true : f === true ? false : undefined); }
 function abreApresentador() {
   apWin = window.open('apresentador.html', 'apresentador_cbu', 'width=1500,height=950');
@@ -966,7 +1033,9 @@ if (!MINI) {
   $('#ajuda-fechar').onclick = () => alternaAjuda(false);
 
   // barra e cursor
-  let tCursor = 0, tBarra = 0, tAnel = 0; const barra = $('#barra');
+  let tCursor = 0, tBarra = 0, tAnel = 0, barraRapida = false, chBarra = ''; const barra = $('#barra');
+  /* ícone de tela cheia da barra acompanha o estado */
+  document.addEventListener('fullscreenchange', () => { const b = document.querySelector('#barra [data-cmd=tela]'); if (b) b.classList.toggle('em-tela', !!document.fullscreenElement); });
   const anel = document.createElement('div'); anel.id = 'anel-menu'; anel.setAttribute('aria-hidden', 'true');
   anel.innerHTML = '<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16"/></svg>'; document.body.appendChild(anel);
   const cancelaAnel = () => { clearTimeout(tAnel); tAnel = 0; anel.classList.remove('on'); };
@@ -989,9 +1058,14 @@ if (!MINI) {
     if (e.clientY > innerHeight - 90 && iniciado && !barraBloq) {
       clearTimeout(tBarra);
       // com o mouse na parte de baixo, o anel amarelo enche em 3 s e só então a barra abre
+      // só na 1ª vez (por slide): depois que a barra já abriu uma vez, abre na hora; ao mudar de slide os 3 s voltam
+      const ch = pos + '|' + view.c + '|' + view.s; if (ch !== chBarra) { chBarra = ch; barraRapida = false; }
       if (!barra.classList.contains('on') && !tAnel) {
-        anel.classList.add('on');
-        tAnel = setTimeout(() => { tAnel = 0; anel.classList.remove('on'); barra.classList.add('on'); }, 3000);
+        if (barraRapida) barra.classList.add('on');
+        else {
+          anel.classList.add('on');
+          tAnel = setTimeout(() => { tAnel = 0; anel.classList.remove('on'); barraRapida = true; barra.classList.add('on'); }, 3000);
+        }
       }
     } else {
       cancelaAnel();
@@ -1095,7 +1169,7 @@ const VPLAY = (() => {
    ===================================================================== */
 function enviaEstado() {
   if (MINI || !apWin || apWin.closed) return;
-  try { apWin.postMessage({ t: 'estado', pos, view, explorando, preto, mudo, iniciado, inicioTs, visao: visaoAberta(), zoom: zoomUF, saida: (iniciado && !explorando && pos === N - 1) ? CLIQUES_SAIDA - saidaN : 0 }, '*'); } catch (e) {}
+  try { apWin.postMessage({ t: 'estado', pos, view, explorando, preto, mudo, iniciado, inicioTs, visao: visaoAberta(), zoom: zoomUF, saida: (iniciado && !explorando && pos === N - 1) ? (creditos ? Math.max(CLIQUES_SAIDA - creditos.cliques, 0) : CLIQUE_CREDITOS - saidaN) : 0, creditos: creditos ? (creditos.fim ? 'logo' : 'rolando') : '' }, '*'); } catch (e) {}
 }
 function atualizaEstadoAp() {}
 
@@ -1164,8 +1238,20 @@ function teclaPainel(e) {
 if (!MINI && !PROJ && $('#op-duas')) {
   textoTelas();
   try { if (window.screen && screen.addEventListener) screen.addEventListener('change', textoTelas); } catch (e) {}
-  $('#op-uma').onclick = () => { telaCheia(); $('#prep').classList.add('oculta'); mostraEspera(true); };
+  $('#op-uma').onclick = () => { if (!document.fullscreenElement) telaCheia(); $('#prep').classList.add('oculta'); mostraEspera(true); };
   $('#op-duas').onclick = () => { etapa('duas'); abreProjecao(); };
+  // pergunta "duas telas ou uma": setas (ou clicker) escolhem o botão, Enter confirma
+  document.addEventListener('keydown', e => {
+    const d = $('#descanso');
+    if ((d && !d.classList.contains('fora')) || $('#prep').classList.contains('oculta') || !$('#et-pergunta').classList.contains('on')) return;
+    if ($('#pp-app-dlg').classList.contains('on') || !$('#ajuda').classList.contains('oculta')) return;
+    const ops = [$('#op-duas'), $('#op-uma')], i = ops.indexOf(document.activeElement);
+    const passo = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (passo) ops[i < 0 ? 0 : (i + passo + 2) % 2].focus({ preventScroll: true });
+    else if (e.key === 'Enter' && i >= 0) { if (!e.repeat) ops[i].click(); }
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
   $('#dj-reabrir').onclick = abreProjecao;
   $('#dj-esta-bt').onclick = telaCheia;
   $('#dj-voltar').onclick = () => { if (projWin && !projWin.closed) projWin.close(); projWin = null; etapa('pergunta'); };
@@ -1200,6 +1286,7 @@ addEventListener('message', e => {
       return;
     }
     if (projWin && e.source === projWin) {                               // projeção → painel
+      if (d.t === 'fechar') return fechaApresentacao();
       if (d.t === 'proj') { projSt = d; projVisto = Date.now(); atualizaDuas(); return; }
       if (painelFrame) painelFrame.contentWindow.postMessage(d, '*');
       return;
@@ -1481,11 +1568,12 @@ addEventListener('message', e => {
   requestAnimationFrame(() => requestAnimationFrame(shift));
   const toque = matchMedia('(hover: none)').matches;
   if (!toque) {   /* mouse: ao passar por cima, solta o "aberto à força" e vale o comportamento normal (abre em cima, fecha ao sair) */
-    wrap.addEventListener('mouseenter', () => { if (wrap.dataset.forcado) seloFecha(); });
+    wrap.addEventListener('mouseenter', () => { if (wrap.dataset.forcado && !creditos) seloFecha(); });
     return;
   }
   /* toque: aberto à força, o toque fecha; fechado, o 1º toque abre e o 2º segue o link */
   badge.addEventListener('click', e => {
+    if (creditos) return;   /* nos créditos o selo fica aberto e o toque vai direto ao site */
     if (wrap.dataset.forcado) { e.preventDefault(); seloFecha(); return; }
     if (wrap.classList.contains('is-open')) return;
     e.preventDefault(); wrap.classList.add('is-open');
@@ -1547,4 +1635,18 @@ function avisoGire() {
   document.body.classList.toggle('gire-on', vertical && !ok);
 }
 window.__apres = { irPara, mostra, explorar, abreVisao, fechaVisao, comecar, estado: () => ({ pos, view, explorando, N }) };
+
+/* ---------------- botão de tela cheia no primeiro e no último slide ---------------- */
+(function botaoTelaCheiaSlides() {
+  if (MINI || $('#fs-discreto') || !document.documentElement.requestFullscreen) return;
+  const ico = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  const b = document.createElement('button'); b.id = 'fs-slide'; b.type = 'button';
+  const poe = () => { const on = !!document.fullscreenElement;
+    b.innerHTML = ico(on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+    b.title = on ? 'Sair da tela cheia' : 'Tela cheia'; b.setAttribute('aria-label', b.title); };
+  b.addEventListener('click', e => { e.stopPropagation(); b.blur(); telaCheia(); });
+  document.addEventListener('fullscreenchange', poe); poe();
+  document.body.appendChild(b);
+})();
+
 })();

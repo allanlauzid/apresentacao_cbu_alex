@@ -172,9 +172,12 @@ function faixa() {
     f.className = 'faixa on espera';
     f.innerHTML = '<span><b>Projeção em espera.</b> O público vê “Aguardando o início da apresentação”.</span><button id="fx-iniciar">▶ Iniciar apresentação</button><small>ou aperte o clicker</small>';
     $('#fx-iniciar').onclick = () => cmd('iniciar');
+  } else if (conectado && est.iniciado && est.creditos === 'logo') {
+    f.className = 'faixa on espera';
+    f.innerHTML = '<span><b>Créditos concluídos.</b> O próximo clique <b>fecha</b> a apresentação.</span><small>voltar um slide cancela</small>';
   } else if (conectado && est.iniciado && est.saida > 0) {
     f.className = 'faixa on espera';
-    f.innerHTML = `<span><b>Fim da apresentação.</b> Faltam <b>${est.saida}</b> ${est.saida === 1 ? 'clique' : 'cliques'} para sair da tela cheia.</span><small>Esc ou F sai agora · voltar um slide cancela</small>`;
+    f.innerHTML = `<span><b>${est.creditos ? 'Créditos na tela.' : 'Fim da apresentação.'}</b> Faltam <b>${est.saida}</b> ${est.saida === 1 ? 'clique' : 'cliques'} para ${est.creditos ? 'sair da tela cheia' : 'começar os créditos'}.</span><small>Esc ou F sai agora · voltar um slide cancela</small>`;
   } else { f.className = 'faixa'; f.innerHTML = ''; }
 }
 
