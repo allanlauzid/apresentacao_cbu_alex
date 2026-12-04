@@ -1592,7 +1592,7 @@ if (APRES_DIRETO) {
     const ICO_SAI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
     const fs = document.createElement('button');
     fs.id = 'fs-discreto'; fs.type = 'button'; if (CELULAR) fs.classList.add('celular');
-    const poe = on => { fs.innerHTML = (on ? ICO_SAI : ICO_ENTRA) + (CELULAR ? '<span>' + (on ? 'Sair da tela cheia' : 'Tela cheia') + '</span>' : ''); fs.title = fs.ariaLabel = on ? 'Sair da tela cheia' : 'Tela cheia'; };
+    const poe = on => { fs.innerHTML = on ? ICO_SAI : ICO_ENTRA; fs.title = fs.ariaLabel = on ? 'Sair da tela cheia' : 'Tela cheia'; };
     poe(false);
     fs.addEventListener('click', e => { e.stopPropagation(); fs.blur(); telaCheia(); });
     document.addEventListener('fullscreenchange', () => { poe(!!document.fullscreenElement); if (!document.fullscreenElement) travado = false; avisoGire(); });
